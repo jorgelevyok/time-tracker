@@ -261,7 +261,20 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 425px) {
+  .login-page {
+    padding-inline: 28px;
+  }
+
+  .login-column {
+    width: 100%;
+  }
+
+  .login-card {
+    width: 100%;
+    box-shadow: 6px 6px 0 var(--color-black);
+  }
+
   .login-brand__tagline {
     gap: 10px;
   }

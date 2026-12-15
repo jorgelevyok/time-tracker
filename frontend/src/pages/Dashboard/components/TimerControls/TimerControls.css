@@ -1,0 +1,49 @@
+.timer-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.timer-controls__button.button {
+  min-height: 58px;
+  padding: 8px 4px;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  box-shadow: 4px 4px 0 var(--color-black);
+}
+
+.timer-controls__button .button__content {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timer-controls__button--start.button {
+  background: var(--color-yellow);
+}
+
+.timer-controls__button--pause.button {
+  background: var(--color-mint);
+}
+
+.timer-controls__button--resume.button {
+  background: var(--color-blue);
+}
+
+.timer-controls__button--stop.button {
+  background: var(--color-pink);
+}
+
+.timer-controls__button.button:hover:not(:disabled) {
+  box-shadow: 6px 6px 0 var(--color-black);
+}
+
+.timer-controls__button.button:active:not(:disabled) {
+  box-shadow: 2px 2px 0 var(--color-black);
+}
+
+@container (max-width: 360px) {
+  .timer-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

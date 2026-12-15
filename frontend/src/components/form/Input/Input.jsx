@@ -10,6 +10,7 @@ function Input({
   className = '',
   inputClassName = '',
   disabled = false,
+  required = true,
   ...props
 }) {
   const errorId = error ? `${id}-error` : undefined
@@ -38,7 +39,7 @@ function Input({
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId}
-          aria-required="true"
+          aria-required={required ? true : undefined}
         />
 
         {endAdornment}

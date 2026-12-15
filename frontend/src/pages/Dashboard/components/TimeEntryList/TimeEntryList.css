@@ -1,0 +1,23 @@
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry-list__empty {
+  margin: 0;
+  padding: 16px;
+  border: var(--border-strong);
+  border-radius: var(--border-radius);
+  background: var(--color-white);
+  box-shadow: 4px 4px 0 var(--color-black);
+  color: var(--color-black);
+  font-family: var(--font-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-style: normal;
+  font-synthesis: none;
+}

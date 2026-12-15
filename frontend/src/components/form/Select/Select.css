@@ -1,0 +1,200 @@
+.select-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.select-field__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.select-field__label {
+  color: var(--color-black);
+  font-family: var(--font-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  font-style: normal;
+  font-synthesis: none;
+  letter-spacing: var(--tracking-label);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.select-field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border: var(--border-strong);
+  border-radius: var(--border-radius);
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.select-field__control:hover {
+  box-shadow: 3px 3px 0 var(--color-black);
+}
+
+.select-field__control:focus-within,
+.select-field--open .select-field__control {
+  box-shadow: 4px 4px 0 var(--color-black);
+}
+
+.select-field__icon {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  color: var(--color-black);
+  pointer-events: none;
+}
+
+.select-field__divider {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 46px;
+  z-index: 1;
+  width: 2px;
+  background: var(--color-black);
+  pointer-events: none;
+}
+
+.select-field__trigger {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 36px 0 60px;
+  border: 0;
+  border-radius: var(--border-radius);
+  outline: none;
+  background: transparent;
+  color: var(--color-black);
+  font-family: var(--font-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-style: normal;
+  font-synthesis: none;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.select-field__trigger:focus-visible {
+  outline: none;
+}
+
+.select-field__value {
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-field__chevron {
+  position: absolute;
+  right: 12px;
+  color: var(--color-black);
+  pointer-events: none;
+}
+
+.select-field__chevron--open {
+  transform: rotate(180deg);
+}
+
+.select-field__menu {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: var(--border-strong);
+  border-radius: var(--border-radius);
+  background: var(--color-white);
+  box-shadow: 4px 4px 0 var(--color-black);
+  max-height: min(220px, 40vh);
+  overflow: auto;
+}
+
+.select-field__menu--up {
+  transform: translateY(-100%);
+}
+
+.select-field__option {
+  padding: 8px 10px;
+  border-radius: var(--border-radius);
+  color: var(--color-black);
+  font-family: var(--font-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-style: normal;
+  font-synthesis: none;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.select-field__option--active {
+  box-shadow: inset 3px 0 0 var(--color-black);
+  background: var(--color-cream);
+}
+
+.select-field__option--selected,
+.select-field__option--selected.select-field__option--active {
+  background: var(--color-yellow);
+  font-weight: var(--font-weight-semibold);
+}
+
+.select-field__option--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.select-field--disabled {
+  opacity: 0.55;
+}
+
+.select-field--disabled .select-field__trigger,
+.select-field--disabled .select-field__control:hover {
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.select-field--compact .select-field__control {
+  height: 36px;
+}
+
+.select-field--compact .select-field__icon {
+  width: 30px;
+}
+
+.select-field--compact .select-field__trigger {
+  padding: 0 24px 0 30px;
+  font-size: 0.78rem;
+}
+
+.select-field--compact .select-field__chevron {
+  right: 8px;
+}
+
+.select-field--compact .select-field__option {
+  padding: 7px 8px;
+  font-size: 0.82rem;
+}

@@ -1,0 +1,14 @@
+.status-select {
+  width: 158px;
+  flex: none;
+  gap: 0;
+}
+
+.status-select .select-field__control {
+  height: 36px;
+}
+
+.status-select .select-field__trigger {
+  font-size: 0.86rem;
+  font-weight: 500;
+}

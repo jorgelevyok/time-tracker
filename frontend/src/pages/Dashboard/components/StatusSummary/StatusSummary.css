@@ -1,0 +1,11 @@
+.status-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@container (max-width: 520px) {
+  .status-summary {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,12 @@
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .dashboard-stats {
+    gap: 8px;
+  }
+}

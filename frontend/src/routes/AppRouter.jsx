@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import Dashboard from '../pages/Dashboard.jsx'
-import Login from '../pages/Login.jsx'
+import Dashboard from '../pages/Dashboard/Dashboard.jsx'
+import Login from '../pages/Login/Login.jsx'
 
 function AppRouter() {
   return (

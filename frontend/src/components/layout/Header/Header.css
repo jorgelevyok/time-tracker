@@ -1,0 +1,101 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-header .clock-logo {
+  width: 40px;
+  margin: 0;
+  flex: none;
+}
+
+.app-header__title {
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--font-primary);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: var(--font-weight-serif);
+  font-style: italic;
+  font-synthesis: none;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.app-header__user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: var(--border-strong);
+  border-radius: var(--border-radius);
+  background: var(--color-white);
+  color: var(--color-black);
+  font-family: var(--font-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.app-header__logout.button {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  box-shadow: 3px 3px 0 var(--color-black);
+}
+
+.app-header__logout.button:hover:not(:disabled) {
+  box-shadow: 6px 6px 0 var(--color-black);
+}
+
+.app-header__logout.button:active:not(:disabled) {
+  box-shadow: none;
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .app-header .clock-logo {
+    width: 34px;
+  }
+
+  .app-header__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-header__user {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+
+  .app-header__logout.button {
+    width: 32px;
+    min-height: 32px;
+  }
+}

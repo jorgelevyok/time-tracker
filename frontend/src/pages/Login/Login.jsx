@@ -1,34 +1,23 @@
 import { ArrowRight, Mail } from "lucide-react";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import stackedLabelsUrl from "../assets/images/decorations/stacked-labels.png";
-import Button from "../components/form/Button/Button.jsx";
-import Input from "../components/form/Input/Input.jsx";
-import PasswordInput from "../components/form/PasswordInput/PasswordInput.jsx";
-import DecorativeChart from "../components/ui/DecorativeChart/DecorativeChart.jsx";
-import DecorativeChecklist from "../components/ui/DecorativeChecklist/DecorativeChecklist.jsx";
-import DecorativeNote from "../components/ui/DecorativeNote/DecorativeNote.jsx";
-import Logo from "../components/ui/Logo/Logo.jsx";
-import PaperBackground from "../components/ui/PaperBackground/PaperBackground.jsx";
+import stackedLabelsUrl from "../../assets/images/decorations/stacked-labels.png";
+import Button from "../../components/form/Button/Button.jsx";
+import Input from "../../components/form/Input/Input.jsx";
+import PasswordInput from "../../components/form/PasswordInput/PasswordInput.jsx";
+import DecorativeChart from "../../components/ui/DecorativeChart/DecorativeChart.jsx";
+import DecorativeChecklist from "../../components/ui/DecorativeChecklist/DecorativeChecklist.jsx";
+import DecorativeNote from "../../components/ui/DecorativeNote/DecorativeNote.jsx";
+import Loader from "../../components/ui/Loader/Loader.jsx";
+import Logo from "../../components/ui/Logo/Logo.jsx";
+import PaperBackground from "../../components/ui/PaperBackground/PaperBackground.jsx";
+import { email, focusFirstInvalid, isValid, required, validate } from "../../utils/validate.js";
 import "./Login.css";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function validateLogin(email, password) {
-  const errors = {};
-
-  if (!email.trim()) {
-    errors.email = "Ingresá tu correo electrónico.";
-  } else if (!EMAIL_PATTERN.test(email.trim())) {
-    errors.email = "Ingresá un correo electrónico válido.";
-  }
-
-  if (!password) {
-    errors.password = "Ingresá tu contraseña.";
-  }
-
-  return errors;
-}
+const loginSchema = {
+  email: [required("Ingresá tu correo electrónico."), email()],
+  password: [required("Ingresá tu contraseña.")],
+};
 
 function Login() {
   const navigate = useNavigate();
@@ -53,16 +42,14 @@ function Login() {
     event.preventDefault();
     if (isSubmittingRef.current) return;
 
-    const nextErrors = validateLogin(email, password);
+    const nextErrors = validate({ email, password }, loginSchema);
     setErrors(nextErrors);
 
-    if (nextErrors.email) {
-      emailRef.current?.focus();
-      return;
-    }
-
-    if (nextErrors.password) {
-      passwordRef.current?.focus();
+    if (!isValid(nextErrors)) {
+      focusFirstInvalid(nextErrors, {
+        email: emailRef,
+        password: passwordRef,
+      });
       return;
     }
 
@@ -70,7 +57,7 @@ function Login() {
     setIsSubmitting(true);
 
     await new Promise((resolve) => {
-      window.setTimeout(resolve, 700);
+      window.setTimeout(resolve, 1100);
     });
 
     navigate("/dashboard");
@@ -173,6 +160,7 @@ function Login() {
           </form>
         </div>
       </main>
+      {isSubmitting ? <Loader /> : null}
     </PaperBackground>
   );
 }
