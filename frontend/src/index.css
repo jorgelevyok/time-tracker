@@ -1,0 +1,250 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: var(--border-radius);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-cream: #f7f5eb;
+  --color-black: #202124;
+  --color-yellow: #ffe16b;
+  --color-mint: #a5e5cf;
+  --color-orange: #ff9f68;
+  --color-pink: #f49bc6;
+  --color-blue: #91bff5;
+  --color-green-soft: #dfe9d3;
+  --color-white: #ffffff;
+  --color-placeholder: #8d8d88;
+  --color-grid-line: #9aab86;
+
+  --font-primary: "Instrument Serif", "Iowan Old Style", Palatino, serif;
+  --font-secondary: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-weight-serif: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --tracking-display: -0.04em;
+  --tracking-title: -0.03em;
+  --tracking-label: 0.14em;
+  --tracking-button: 0.18em;
+
+  --border-width: 2px;
+  --border-strong: var(--border-width) solid var(--color-black);
+  --border-radius: 0px;
+
+  --shadow-hard-sm: 6px 6px 0 var(--color-black);
+  --shadow-hard-md: 8px 8px 0 var(--color-black);
+  --shadow-hard-lg: 16px 16px 0 var(--color-black);
+
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--color-green-soft);
+  color: var(--color-black);
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-serif);
+  font-style: normal;
+  font-stretch: normal;
+  font-synthesis: none;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  letter-spacing: -0.011em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+header,
+th,
+caption,
+time,
+.logo,
+.subtitle,
+.stat,
+.date,
+.time {
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-serif);
+  font-style: normal;
+  font-stretch: normal;
+  font-synthesis: none;
+  letter-spacing: var(--tracking-title);
+  line-height: 1;
+}
+
+h1,
+.logo {
+  font-size: clamp(3.5rem, 9vw, 6.5rem);
+  letter-spacing: var(--tracking-display);
+  line-height: 0.95;
+}
+
+h2,
+.subtitle {
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-serif);
+  font-style: italic;
+  font-synthesis: none;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  letter-spacing: var(--tracking-title);
+  line-height: 1;
+}
+
+.date {
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-serif);
+  font-style: italic;
+  font-synthesis: none;
+  letter-spacing: var(--tracking-title);
+}
+
+h3,
+.stat {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  letter-spacing: var(--tracking-display);
+  line-height: 0.95;
+}
+
+h4 {
+  font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+}
+
+h5,
+h6 {
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.time,
+time {
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-serif);
+  font-style: normal;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-title);
+}
+
+p,
+li,
+blockquote,
+td,
+figcaption {
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-serif);
+  font-synthesis: none;
+}
+
+em,
+i,
+b,
+strong {
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-serif);
+  font-style: italic;
+  font-stretch: normal;
+  font-synthesis: none;
+}
+
+button,
+input,
+textarea,
+select,
+option,
+label,
+legend,
+fieldset,
+output,
+small,
+nav,
+nav a {
+  font-family: var(--font-secondary);
+  font-style: normal;
+  font-stretch: normal;
+  font-synthesis: none;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+  border-radius: var(--border-radius);
+}
+
+button,
+input,
+textarea,
+select {
+  font-size: 1rem;
+}
+
+button,
+label,
+legend,
+nav,
+nav a {
+  font-weight: 500;
+}
+
+button b,
+button strong,
+label b,
+label strong,
+nav b,
+nav strong,
+small b,
+small strong {
+  font-family: var(--font-secondary);
+  font-style: normal;
+  font-weight: 600;
+  font-synthesis: none;
+}
+
+input,
+textarea,
+select {
+  font-weight: 400;
+}
+
+::placeholder {
+  font-family: var(--font-secondary);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+form :is(h1, h2, h3, h4, h5, h6, header, time, .logo, .subtitle, .stat, .date, .time) {
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-serif);
+  font-synthesis: none;
+  letter-spacing: var(--tracking-title);
+}
+
+form :is(h1, .logo, h3, .stat, .time, time) {
+  font-style: normal;
+}
+
+form :is(h2, .subtitle, .date) {
+  font-style: italic;
+}
