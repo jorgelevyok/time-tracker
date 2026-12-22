@@ -1,11 +1,18 @@
 import { LogOut, User } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+import { useAuth } from "../../../context/auth-context.js"
 import Button from "../../form/Button/Button.jsx"
 import Logo from "../../ui/Logo/Logo.jsx"
 import "./Header.css"
 
 function Header({ userName }) {
   const navigate = useNavigate()
+  const { logout } = useAuth()
+
+  function handleLogout() {
+    logout()
+    navigate("/login")
+  }
 
   return (
     <header className="app-header">
@@ -23,7 +30,7 @@ function Header({ userName }) {
           className="app-header__logout"
           type="button"
           aria-label="Cerrar sesión"
-          onClick={() => navigate("/login")}
+          onClick={handleLogout}
         >
           <LogOut aria-hidden="true" size={16} strokeWidth={2.25} />
         </Button>

@@ -68,6 +68,13 @@ export const RESPONSES = {
             en: 'Project was not found',
         },
     },
+    DUPLICATE_PROJECT: {
+        statusCode: 400,
+        message: {
+            es: 'Ya existe un proyecto con ese nombre',
+            en: 'A project with that name already exists',
+        },
+    },
     CARD_NOT_FOUND: {
         statusCode: 404,
         message: {

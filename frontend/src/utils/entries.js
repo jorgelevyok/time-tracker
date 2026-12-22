@@ -10,8 +10,8 @@ export function countByStatus(entries) {
   }
 
   entries.forEach((entry) => {
-    if (Object.hasOwn(counts, entry.status)) {
-      counts[entry.status] += 1
+    if (Object.hasOwn(counts, entry.entry_status)) {
+      counts[entry.entry_status] += 1
     }
   })
 
@@ -21,7 +21,8 @@ export function countByStatus(entries) {
 export function minutesOnDate(entries, date) {
   const key = toDateKey(date)
   return entries.reduce(
-    (total, entry) => (entry.date === key ? total + entry.duration_minutes : total),
+    (total, entry) =>
+      entry.entry_date === key ? total + (Number(entry.entry_duration_minutes) || 0) : total,
     0,
   )
 }
@@ -31,13 +32,15 @@ export function minutesInWeek(entries, date) {
   const end = toDateKey(endOfWeek(date))
   return entries.reduce(
     (total, entry) =>
-      entry.date >= start && entry.date <= end ? total + entry.duration_minutes : total,
+      entry.entry_date >= start && entry.entry_date <= end
+        ? total + (Number(entry.entry_duration_minutes) || 0)
+        : total,
     0,
   )
 }
 
 function fold(value) {
-  return value
+  return String(value ?? "")
     .toLocaleLowerCase("es")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -47,17 +50,19 @@ export function filterEntries(entries, { query, projectId, status }) {
   const needle = fold(query.trim())
 
   return entries.filter((entry) => {
-    if (projectId && entry.project_public_id !== projectId) return false
-    if (status && status !== STATUS_FILTER_ALL && entry.status !== status) return false
+    if (projectId && entry.project?.project_id_public !== projectId) return false
+    if (status && status !== STATUS_FILTER_ALL && entry.entry_status !== status) return false
     if (!needle) return true
-    return fold(`${entry.title} ${entry.description}`).includes(needle)
+    return fold(`${entry.entry_title} ${entry.entry_description ?? ""}`).includes(needle)
   })
 }
 
 function byRecent(left, right) {
-  if (left.date !== right.date) return left.date < right.date ? 1 : -1
-  if (left.created_at !== right.created_at) return left.created_at < right.created_at ? 1 : -1
-  return left.public_id < right.public_id ? 1 : -1
+  if (left.entry_date !== right.entry_date) return left.entry_date < right.entry_date ? 1 : -1
+  if (left.entry_created_at !== right.entry_created_at) {
+    return left.entry_created_at < right.entry_created_at ? 1 : -1
+  }
+  return left.entry_id_public < right.entry_id_public ? 1 : -1
 }
 
 export function sortEntries(entries, sort) {
@@ -68,14 +73,16 @@ export function sortEntries(entries, sort) {
     if (sort === ENTRY_SORT.OLDEST) return byRecent(right, left)
 
     if (sort === ENTRY_SORT.LONGEST || sort === ENTRY_SORT.SHORTEST) {
-      if (left.duration_minutes !== right.duration_minutes) {
+      const leftMinutes = Number(left.entry_duration_minutes) || 0
+      const rightMinutes = Number(right.entry_duration_minutes) || 0
+      if (leftMinutes !== rightMinutes) {
         const direction = sort === ENTRY_SORT.LONGEST ? -1 : 1
-        return (left.duration_minutes - right.duration_minutes) * direction
+        return (leftMinutes - rightMinutes) * direction
       }
       return byRecent(left, right)
     }
 
-    const rank = STATUS_SORT_RANK[left.status] - STATUS_SORT_RANK[right.status]
+    const rank = STATUS_SORT_RANK[left.entry_status] - STATUS_SORT_RANK[right.entry_status]
     if (rank !== 0) return rank
     return byRecent(left, right)
   })

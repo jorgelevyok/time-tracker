@@ -8,6 +8,7 @@ import { User } from './entities/user.entity.js';
 import { CreateExtensionUuidOssp1788000001000 } from './migrations/1788000001000.create.extension.uuid.ossp.js';
 import { CreateTableProjects1788000003000 } from './migrations/1788000003000.create.table.projects.js';
 import { CreateTableTimeEntries1788000004000 } from './migrations/1788000004000.create.table.time.entries.js';
+import { AddProjectUser1788000005000 } from './migrations/1788000005000.add.project.user.js';
 import { CreateTableUsers1788000002000 } from './migrations/1788000002000.create.table.users.js';
 
 const dataSourceName = 'TIME_TRACKER';
@@ -43,6 +44,7 @@ const dataSourceName = 'TIME_TRACKER';
                         CreateTableUsers1788000002000,
                         CreateTableProjects1788000003000,
                         CreateTableTimeEntries1788000004000,
+                        AddProjectUser1788000005000,
                     ],
                 };
             },

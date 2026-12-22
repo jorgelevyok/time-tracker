@@ -1,4 +1,14 @@
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+    Column,
+    CreateDateColumn,
+    DeleteDateColumn,
+    Entity,
+    JoinColumn,
+    ManyToOne,
+    PrimaryGeneratedColumn,
+    UpdateDateColumn,
+} from 'typeorm';
+import { User } from './user.entity.js';
 
 @Entity('projects')
 export class Project {
@@ -7,6 +17,10 @@ export class Project {
 
     @Column({ type: 'uuid', unique: true, default: () => 'uuid_generate_v4()' })
     project_id_public: string;
+
+    @ManyToOne(() => User, { nullable: true })
+    @JoinColumn({ name: 'project_user_id' })
+    user: User | null;
 
     @Column({ type: 'varchar', length: 80 })
     project_name: string;

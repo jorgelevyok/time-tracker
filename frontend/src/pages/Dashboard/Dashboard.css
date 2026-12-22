@@ -13,6 +13,19 @@
   overflow: hidden;
 }
 
+.dashboard__error {
+  margin: 0;
+  padding: 8px 10px;
+  border: var(--border-strong);
+  background: var(--color-pink);
+  color: var(--color-black);
+  font-family: var(--font-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.35;
+}
+
 .dashboard__rule {
   height: 0;
   margin: 6px 0 8px;
@@ -117,6 +130,13 @@
   z-index: 1;
 }
 
+.records__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
 .records__create.button {
   width: auto;
   min-height: 34px;
@@ -126,6 +146,10 @@
   letter-spacing: 0.08em;
   box-shadow: 3px 3px 0 var(--color-black);
   white-space: nowrap;
+}
+
+.records__create--project.button {
+  background: var(--color-white);
 }
 
 .records__create .button__content {
@@ -164,6 +188,10 @@
   .records__header {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .records__actions {
+    flex-direction: column;
   }
 
   .records__create.button {

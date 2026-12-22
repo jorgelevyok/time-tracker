@@ -1,13 +1,96 @@
 import { Layers, Pencil } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Input from "../../../../components/form/Input/Input.jsx"
 import Select from "../../../../components/form/Select/Select.jsx"
+import { formatClock } from "../../../../utils/time.js"
 import TimerControls from "../TimerControls/TimerControls.jsx"
 import "./Timer.css"
 
-function Timer({ projects }) {
+function Timer({ projects, disabled, onSave }) {
   const [projectId, setProjectId] = useState("")
   const [task, setTask] = useState("")
+  const [status, setStatus] = useState("idle")
+  const [elapsed, setElapsed] = useState(0)
+  const [error, setError] = useState("")
+  const [saving, setSaving] = useState(false)
+  const startedAtRef = useRef(0)
+  const accumulatedRef = useRef(0)
+
+  useEffect(() => {
+    if (status !== "running") return undefined
+
+    const tick = () => {
+      const extra = Math.floor((Date.now() - startedAtRef.current) / 1000)
+      setElapsed(accumulatedRef.current + extra)
+    }
+
+    tick()
+    const timerId = window.setInterval(tick, 250)
+    return () => window.clearInterval(timerId)
+  }, [status])
+
+  function currentElapsed() {
+    if (status !== "running") return accumulatedRef.current
+    return accumulatedRef.current + Math.floor((Date.now() - startedAtRef.current) / 1000)
+  }
+
+  function handleStart() {
+    if (!projectId) {
+      setError("Elegí un proyecto para iniciar.")
+      return
+    }
+    if (!task.trim()) {
+      setError("Escribí en qué estás trabajando.")
+      return
+    }
+
+    setError("")
+    accumulatedRef.current = 0
+    startedAtRef.current = Date.now()
+    setElapsed(0)
+    setStatus("running")
+  }
+
+  function handlePause() {
+    accumulatedRef.current = currentElapsed()
+    setElapsed(accumulatedRef.current)
+    setStatus("paused")
+  }
+
+  function handleResume() {
+    startedAtRef.current = Date.now()
+    setStatus("running")
+  }
+
+  async function handleStop() {
+    const seconds = currentElapsed()
+    accumulatedRef.current = seconds
+    setElapsed(seconds)
+    setStatus("paused")
+
+    const minutes = Math.max(1, Math.round(seconds / 60) || 0)
+    setSaving(true)
+    setError("")
+
+    try {
+      await onSave({
+        project_id_public: projectId,
+        entry_title: task.trim(),
+        entry_duration_minutes: minutes,
+        entry_status: "DONE",
+      })
+      accumulatedRef.current = 0
+      setElapsed(0)
+      setTask("")
+      setStatus("idle")
+    } catch (saveError) {
+      setError(saveError.message || "No se pudo guardar el registro.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const locked = disabled || saving || status !== "idle"
 
   return (
     <section className="timer" aria-labelledby="timer-title">
@@ -22,23 +105,33 @@ function Timer({ projects }) {
       </div>
 
       <div className="timer__clock">
-        <p className="timer__clock-value">00:00:00</p>
+        <p className="timer__clock-value">{formatClock(elapsed)}</p>
       </div>
+
+      {error ? (
+        <p className="timer__error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       <div className="timer__fields">
         <Select
           id="timer-project"
           label="Proyecto"
           value={projectId}
+          disabled={locked}
           icon={<Layers aria-hidden="true" size={18} strokeWidth={2.25} />}
           options={[
             { value: "", label: "Seleccionar proyecto" },
             ...projects.map((project) => ({
-              value: project.public_id,
-              label: project.name,
+              value: project.project_id_public,
+              label: project.project_name,
             })),
           ]}
-          onChange={setProjectId}
+          onChange={(value) => {
+            setProjectId(value)
+            setError("")
+          }}
         />
 
         <Input
@@ -47,13 +140,24 @@ function Timer({ projects }) {
           label="Tarea"
           placeholder="¿En qué estás trabajando?"
           value={task}
+          disabled={locked}
           required={false}
           icon={<Pencil aria-hidden="true" size={18} strokeWidth={2.25} />}
-          onChange={(event) => setTask(event.target.value)}
+          onChange={(event) => {
+            setTask(event.target.value)
+            setError("")
+          }}
         />
       </div>
 
-      <TimerControls />
+      <TimerControls
+        status={status}
+        disabled={disabled || saving}
+        onStart={handleStart}
+        onPause={handlePause}
+        onResume={handleResume}
+        onStop={handleStop}
+      />
 
       <p className="timer__motto">
         <span className="timer__motto-line" aria-hidden="true" />

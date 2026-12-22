@@ -3,7 +3,7 @@ import { Eye, EyeOff, Lock } from 'lucide-react'
 import Input from '../Input/Input.jsx'
 import './PasswordInput.css'
 
-function PasswordInput({ id, label, error, disabled, inputRef, ...props }) {
+function PasswordInput({ id, label, error, disabled, inputRef, autoComplete = "current-password", ...props }) {
   const [isVisible, setIsVisible] = useState(false)
 
   return (
@@ -17,7 +17,7 @@ function PasswordInput({ id, label, error, disabled, inputRef, ...props }) {
       type={isVisible ? 'text' : 'password'}
       icon={<Lock aria-hidden="true" size={20} strokeWidth={2} />}
       inputClassName={isVisible ? undefined : 'field__input--secret'}
-      autoComplete="current-password"
+      autoComplete={autoComplete}
       endAdornment={
         <>
           <span className="field__divider" aria-hidden="true" />

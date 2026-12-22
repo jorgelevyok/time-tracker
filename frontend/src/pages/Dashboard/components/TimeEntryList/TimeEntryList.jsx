@@ -1,19 +1,21 @@
 import TimeEntryCard from "../TimeEntryCard/TimeEntryCard.jsx"
 import "./TimeEntryList.css"
 
-function TimeEntryList({ entries, projectsById, onStatusChange }) {
+function TimeEntryList({ entries, projectsById, emptyMessage, onStatusChange, onEdit, onDelete }) {
   if (entries.length === 0) {
-    return <p className="entry-list__empty">No hay registros para estos filtros.</p>
+    return <p className="entry-list__empty">{emptyMessage}</p>
   }
 
   return (
     <ul className="entry-list">
       {entries.map((entry) => (
         <TimeEntryCard
-          key={entry.public_id}
+          key={entry.entry_id_public}
           entry={entry}
-          project={projectsById.get(entry.project_public_id)}
+          project={entry.project ?? projectsById.get(entry.project?.project_id_public)}
           onStatusChange={onStatusChange}
+          onEdit={onEdit}
+          onDelete={onDelete}
         />
       ))}
     </ul>

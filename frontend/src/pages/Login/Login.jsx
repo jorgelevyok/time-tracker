@@ -1,6 +1,6 @@
 import { ArrowRight, Mail } from "lucide-react";
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import stackedLabelsUrl from "../../assets/images/decorations/stacked-labels.png";
 import Button from "../../components/form/Button/Button.jsx";
 import Input from "../../components/form/Input/Input.jsx";
@@ -11,6 +11,7 @@ import DecorativeNote from "../../components/ui/DecorativeNote/DecorativeNote.js
 import Loader from "../../components/ui/Loader/Loader.jsx";
 import Logo from "../../components/ui/Logo/Logo.jsx";
 import PaperBackground from "../../components/ui/PaperBackground/PaperBackground.jsx";
+import { useAuth } from "../../context/auth-context.js";
 import { email, focusFirstInvalid, isValid, required, validate } from "../../utils/validate.js";
 import "./Login.css";
 
@@ -21,12 +22,14 @@ const loginSchema = {
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const isSubmittingRef = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function clearError(field) {
@@ -55,12 +58,19 @@ function Login() {
 
     isSubmittingRef.current = true;
     setIsSubmitting(true);
+    setFormError("");
 
-    await new Promise((resolve) => {
-      window.setTimeout(resolve, 1100);
-    });
-
-    navigate("/dashboard");
+    try {
+      await login({
+        user_email: email.trim(),
+        user_password: password,
+      });
+      navigate("/dashboard");
+    } catch (error) {
+      setFormError(error.message || "No se pudo iniciar sesión.");
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -111,6 +121,12 @@ function Login() {
           >
             <h2 className="login-card__title">Iniciar sesión</h2>
 
+            {formError ? (
+              <p className="login-card__error" role="alert">
+                {formError}
+              </p>
+            ) : null}
+
             <div className="login-card__fields">
               <Input
                 inputRef={emailRef}
@@ -156,6 +172,9 @@ function Login() {
               <ArrowRight aria-hidden="true" size={22} strokeWidth={2.25} />
             </Button>
 
+            <p className="login-card__switch">
+              ¿No tenés cuenta? <Link to="/register">Crear cuenta</Link>
+            </p>
             <p className="login-card__footnote">Menos desorden. Más tiempo.</p>
           </form>
         </div>

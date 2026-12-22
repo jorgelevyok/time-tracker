@@ -42,8 +42,8 @@ function TimeEntryFilters({
         options={[
           { value: "", label: "Todos los proyectos" },
           ...projects.map((project) => ({
-            value: project.public_id,
-            label: project.name,
+            value: project.project_id_public,
+            label: project.project_name,
           })),
         ]}
         onChange={onProjectChange}

@@ -1,6 +1,7 @@
 import axios from "axios"
 
 const TOKEN_KEY = "time_tracker_token"
+export const AUTH_CHANGE_EVENT = "time_tracker_auth"
 
 export class ApiError extends Error {
   constructor(message, { status = 0, details = null } = {}) {
@@ -25,10 +26,11 @@ export function getToken() {
 export function setToken(token) {
   if (token) {
     localStorage.setItem(TOKEN_KEY, token)
-    return
+  } else {
+    localStorage.removeItem(TOKEN_KEY)
   }
 
-  localStorage.removeItem(TOKEN_KEY)
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
 }
 
 function readMessage(payload) {

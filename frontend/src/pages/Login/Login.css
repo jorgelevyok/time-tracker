@@ -93,6 +93,37 @@
   box-shadow: 16px 16px 0 var(--color-black);
 }
 
+.login-card__error {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: var(--border-strong);
+  background: var(--color-pink);
+  color: var(--color-black);
+  font-family: var(--font-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.35;
+}
+
+.login-card__switch {
+  margin: 16px 0 0;
+  color: var(--color-black);
+  font-family: var(--font-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.login-card__switch a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .login-card__title {
   margin: 0 0 20px;
   color: var(--color-black);

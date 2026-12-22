@@ -24,6 +24,14 @@ export function endOfWeek(date) {
   return end
 }
 
+export function formatClock(totalSeconds) {
+  const seconds = Math.max(0, Math.trunc(Number(totalSeconds) || 0))
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const rest = seconds % 60
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`
+}
+
 export function formatMinutes(totalMinutes) {
   const minutes = Math.max(0, Math.trunc(Number(totalMinutes) || 0))
   const hours = Math.floor(minutes / 60)
