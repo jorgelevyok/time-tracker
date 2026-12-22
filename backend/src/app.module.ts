@@ -1,10 +1,38 @@
-import { Module } from '@nestjs/common';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ClsModule } from 'nestjs-cls';
+import configuration from './config/configuration.js';
+import { TimeTrackerDataSource } from './datasources/time_tracker/time_tracker.datasource.js';
+import { AuthGuard } from './guards/auth.guard.js';
+import { LoggingMiddleware } from './middlewares/logging.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { CardsModule } from './modules/cards/cards.module.js';
+import { UtilsModule } from './utils/utils.module.js';
 
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+    imports: [
+        ConfigModule.forRoot({
+            isGlobal: true,
+            load: [configuration],
+            envFilePath: ['.env'],
+        }),
+        ClsModule.forRoot({
+            global: true,
+            middleware: {
+                mount: true,
+            },
+        }),
+        TimeTrackerDataSource,
+        UtilsModule,
+        AuthModule,
+        CardsModule,
+    ],
+    providers: [ConfigService, { provide: APP_GUARD, useClass: AuthGuard }],
+    exports: [ConfigService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+    configure(consumer: MiddlewareConsumer) {
+        consumer.apply(LoggingMiddleware).forRoutes('{*path}');
+    }
+}
