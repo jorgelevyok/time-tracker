@@ -1,3 +1,7 @@
+/**
+ * Opciones de orden del listado de registros.
+ */
+
 export const ENTRY_SORT = {
   STATUS: "status",
   RECENT: "recent",

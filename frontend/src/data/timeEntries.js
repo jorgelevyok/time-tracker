@@ -1,3 +1,7 @@
+/**
+ * Datos de ejemplo de registros de tiempo.
+ * El dashboard actual carga los registros desde la API; este archivo queda como fixture.
+ */
 import { ENTRY_STATUS } from "../constants/entryStatus.js"
 import { PROJECT_IDS } from "./projects.js"
 

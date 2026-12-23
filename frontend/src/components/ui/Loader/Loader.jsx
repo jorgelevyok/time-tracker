@@ -1,3 +1,7 @@
+/**
+ * Overlay de carga a pantalla completa.
+ * Se monta en document.body para quedar por encima del resto de la UI.
+ */
 import { createPortal } from "react-dom";
 import logoUrl from "../../../assets/images/timer-clock-logo.png";
 import "./Loader.css";

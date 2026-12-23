@@ -1,8 +1,13 @@
+/**
+ * Select personalizado con menú en portal.
+ * Soporta teclado, click afuera y reposicionamiento al hacer scroll o resize.
+ */
 import { ChevronDown } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import "./Select.css"
 
+/** Busca la siguiente opción habilitada, dando la vuelta al llegar al final. */
 function nextEnabledIndex(options, current, step) {
   if (options.length === 0) return -1
 
@@ -15,6 +20,7 @@ function nextEnabledIndex(options, current, step) {
   return current
 }
 
+/** Calcula si el menú abre hacia abajo o hacia arriba según el espacio disponible. */
 function readMenuPosition(control) {
   const rect = control.getBoundingClientRect()
   const estimatedHeight = 220

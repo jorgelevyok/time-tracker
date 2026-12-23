@@ -1,3 +1,6 @@
+/**
+ * Migración: crea la tabla users.
+ */
 import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
 export class CreateTableUsers1788000002000 implements MigrationInterface {

@@ -1,3 +1,7 @@
+/**
+ * Lista de registros de la página actual.
+ * Si no hay resultados, muestra el mensaje vacío.
+ */
 import TimeEntryCard from "../TimeEntryCard/TimeEntryCard.jsx"
 import "./TimeEntryList.css"
 

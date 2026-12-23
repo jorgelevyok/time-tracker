@@ -1,3 +1,4 @@
+/* Fila de tarjetas de resumen por estado. */
 .status-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

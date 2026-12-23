@@ -1,3 +1,7 @@
+/**
+ * Lógica de proyectos.
+ * Un usuario ve sus proyectos y los que no tienen dueño (compartidos).
+ */
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -15,6 +19,7 @@ export class ProjectsService {
         private readonly projectRepository: Repository<Project>,
     ) {}
 
+    /** Devuelve los proyectos visibles, ordenados por sort y nombre. */
     async list(user: AuthUserDTO) {
         const projects = await this.visibleProjectsQuery(user)
             .orderBy('project.project_sort', 'ASC')
@@ -24,6 +29,7 @@ export class ProjectsService {
         return projects.map((project) => this.toProject(project));
     }
 
+    /** Crea un proyecto propio. Rechaza nombres duplicados (sin distinguir mayúsculas). */
     async create(user: AuthUserDTO, body: PostProjectBodyDTO) {
         const name = body.project_name.trim();
 
@@ -39,6 +45,7 @@ export class ProjectsService {
             throw new ServiceError(RESPONSES.DUPLICATE_PROJECT);
         }
 
+        // El nuevo proyecto queda al final de la lista.
         const lastProject = await this.visibleProjectsQuery(user)
             .orderBy('project.project_sort', 'DESC')
             .getOne();
@@ -55,6 +62,10 @@ export class ProjectsService {
         return this.toProject(project);
     }
 
+    /**
+     * Busca un proyecto que el usuario pueda usar.
+     * Sirve para asociar registros de tiempo. Falla si no existe o es de otra persona.
+     */
     async findVisible(user: AuthUserDTO, projectIdPublic: string) {
         const project = await this.projectRepository.findOne({
             where: { project_id_public: projectIdPublic },
@@ -68,6 +79,7 @@ export class ProjectsService {
         return project;
     }
 
+    /** Query base: proyectos sin dueño o del usuario autenticado. */
     private visibleProjectsQuery(user: AuthUserDTO) {
         return this.projectRepository
             .createQueryBuilder('project')
@@ -75,6 +87,7 @@ export class ProjectsService {
             .where('(owner.user_id IS NULL OR owner.user_id = :userId)', { userId: user.user_id });
     }
 
+    /** Forma pública del proyecto que consume el frontend. */
     private toProject(project: Project) {
         return {
             project_id_public: project.project_id_public,
@@ -83,6 +96,7 @@ export class ProjectsService {
         };
     }
 
+    /** Convierte una descripción vacía en null. */
     private cleanDescription(description?: string) {
         const value = description?.trim();
         return value ? value : null;

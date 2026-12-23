@@ -1,6 +1,11 @@
+/**
+ * DTOs de registros de tiempo.
+ * Validan alta, edición, filtros y el parámetro de ruta.
+ */
 import { EntryStatus } from '../../../config/constants.js';
 import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
+/** Body para crear un registro. El proyecto y el título son obligatorios. */
 export class PostCardBodyDTO {
     @IsUUID()
     project_id_public: string;
@@ -30,6 +35,7 @@ export class PostCardBodyDTO {
     entry_status?: EntryStatus;
 }
 
+/** Body para editar un registro. Todos los campos son opcionales. */
 export class PatchCardBodyDTO {
     @IsOptional()
     @IsUUID()
@@ -61,6 +67,7 @@ export class PatchCardBodyDTO {
     entry_status?: EntryStatus;
 }
 
+/** Filtros opcionales del listado. */
 export class GetCardsQueryDTO {
     @IsOptional()
     @IsUUID()
@@ -76,6 +83,7 @@ export class GetCardsQueryDTO {
     search?: string;
 }
 
+/** UUID público del registro en la URL. */
 export class CardParamDTO {
     @IsUUID()
     entry_id_public: string;

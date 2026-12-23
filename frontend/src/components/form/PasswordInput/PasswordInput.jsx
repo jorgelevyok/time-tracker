@@ -1,3 +1,7 @@
+/**
+ * Campo de contraseña.
+ * Permite mostrar u ocultar el texto con un botón.
+ */
 import { useState } from 'react'
 import { Eye, EyeOff, Lock } from 'lucide-react'
 import Input from '../Input/Input.jsx'

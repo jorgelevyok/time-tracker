@@ -1,3 +1,7 @@
+/**
+ * Barra de filtros del listado.
+ * Busca por texto y filtra por proyecto, estado y orden.
+ */
 import { ArrowUpDown, Funnel, Layers, Search } from "lucide-react"
 import { ENTRY_STATUS, STATUS_DETAILS, STATUS_FILTER_ALL } from "../../../../constants/entryStatus.js"
 import { SORT_OPTIONS } from "../../../../constants/entrySort.js"

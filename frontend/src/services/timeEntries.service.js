@@ -1,5 +1,10 @@
+/**
+ * Llamadas de registros de tiempo.
+ * En la API viven bajo /cards.
+ */
 import { api } from "./api.js"
 
+/** Quita filtros vacíos para no mandarlos en la query. */
 function definedParams(params) {
   return Object.fromEntries(
     Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== ""),

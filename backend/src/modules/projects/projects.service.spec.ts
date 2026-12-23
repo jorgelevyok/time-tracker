@@ -1,3 +1,7 @@
+/**
+ * Tests unitarios de ProjectsService.
+ * Cubren listado, alta, duplicados y visibilidad de proyectos ajenos.
+ */
 import { describe, expect, it, vi } from 'vitest';
 import { AuthUserDTO } from '../../common/dto/common.dto.js';
 import { RESPONSES } from '../../config/constants.js';
@@ -12,6 +16,7 @@ const user: AuthUserDTO = {
     user_display_name: 'Jorge Levy',
 };
 
+/** Arma un proyecto de prueba. */
 function buildProject(overrides: Partial<Project> = {}): Project {
     return {
         project_id: 2,
@@ -27,6 +32,7 @@ function buildProject(overrides: Partial<Project> = {}): Project {
     };
 }
 
+/** Crea el servicio con el repositorio simulado. */
 function createService() {
     const projectQueryBuilder = {
         leftJoin: vi.fn().mockReturnThis(),

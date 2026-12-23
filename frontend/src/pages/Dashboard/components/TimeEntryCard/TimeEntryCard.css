@@ -1,3 +1,4 @@
+/* Tarjeta de un registro: datos, estado, duración y acciones. */
 .entry-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

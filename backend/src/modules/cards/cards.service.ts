@@ -1,3 +1,7 @@
+/**
+ * Lógica de registros de tiempo.
+ * Cada registro pertenece a un usuario y a un proyecto visible para ese usuario.
+ */
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -17,6 +21,7 @@ export class CardsService {
         private readonly projectsService: ProjectsService,
     ) {}
 
+    /** Lista los registros del usuario, con filtros opcionales. */
     async list(user: AuthUserDTO, query: GetCardsQueryDTO) {
         const entries = this.entryRepository
             .createQueryBuilder('entry')
@@ -34,6 +39,7 @@ export class CardsService {
             entries.andWhere('entry.entry_status = :status', { status: query.entry_status });
         }
 
+        // Busca el texto en título o descripción, sin distinguir mayúsculas.
         const search = query.search?.trim();
         if (search) {
             entries.andWhere('(entry.entry_title ILIKE :search OR entry.entry_description ILIKE :search)', {
@@ -45,6 +51,7 @@ export class CardsService {
         return result.map((entry) => this.toCard(entry));
     }
 
+    /** Crea un registro. Si no vienen fecha o estado, usa hoy y PENDING. */
     async create(user: AuthUserDTO, body: PostCardBodyDTO) {
         const project = await this.projectsService.findVisible(user, body.project_id_public);
         const title = body.entry_title.trim();
@@ -69,6 +76,7 @@ export class CardsService {
         return this.toCard(entry);
     }
 
+    /** Actualiza solo los campos enviados. */
     async update(user: AuthUserDTO, entryIdPublic: string, body: PatchCardBodyDTO) {
         const entry = await this.findOwnedEntry(user, entryIdPublic);
 
@@ -105,12 +113,14 @@ export class CardsService {
         return this.toCard(saved);
     }
 
+    /** Marca el registro como eliminado sin borrarlo físicamente. */
     async remove(user: AuthUserDTO, entryIdPublic: string) {
         const entry = await this.findOwnedEntry(user, entryIdPublic);
         await this.entryRepository.softRemove(entry);
         return { entry_id_public: entry.entry_id_public };
     }
 
+    /** Busca un registro que pertenezca al usuario. */
     private async findOwnedEntry(user: AuthUserDTO, entryIdPublic: string) {
         const entry = await this.entryRepository.findOne({
             where: {
@@ -127,11 +137,13 @@ export class CardsService {
         return entry;
     }
 
+    /** Convierte una descripción vacía en null. */
     private cleanDescription(description?: string) {
         const value = description?.trim();
         return value ? value : null;
     }
 
+    /** Forma pública del registro que consume el frontend. */
     private toCard(entry: TimeEntry) {
         return {
             entry_id_public: entry.entry_id_public,
@@ -150,6 +162,7 @@ export class CardsService {
         };
     }
 
+    /** Normaliza la fecha a YYYY-MM-DD. */
     private formatDate(value: string | Date) {
         if (value instanceof Date) {
             return value.toISOString().slice(0, 10);

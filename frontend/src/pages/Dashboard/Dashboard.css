@@ -1,3 +1,4 @@
+/* Layout del dashboard: encabezado, estadísticas, temporizador y listado. */
 .paper-background:has(.dashboard) {
   height: 100dvh;
   overflow: hidden;

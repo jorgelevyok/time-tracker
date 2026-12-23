@@ -1,3 +1,7 @@
+/**
+ * Filtro global de excepciones.
+ * Convierte cualquier error en una respuesta JSON con success: false y un mensaje.
+ */
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request, Response } from 'express';
@@ -18,10 +22,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
         let messages: any = RESPONSES.INTERNAL_SERVER_ERROR.message;
         let status = 500;
 
+        // Errores de negocio lanzados por los servicios.
         if (exception instanceof ServiceError) {
             status = exception.getStatus();
             messages = exception.getResponse();
         } else if (exception instanceof HttpException) {
+            // Errores HTTP de Nest (validación, 404, etc.).
             const errorResponse = exception.getResponse() as any;
             status = exception.getStatus();
             const nestedMessage = errorResponse?.message;
@@ -44,6 +50,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         }
 
         const isProduction = this.config.get<boolean>('isProduction');
+        // Fuera de producción se incluye el request para facilitar el debug.
         const includeRequestData = !isProduction || this.config.get<boolean>('debug');
         const responseData: Record<string, any> = {
             success: false,

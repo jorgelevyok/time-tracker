@@ -1,3 +1,7 @@
+/**
+ * Fondo de papel de la aplicación.
+ * Envuelve el contenido de login, registro y dashboard.
+ */
 import './PaperBackground.css'
 
 function PaperBackground({ children }) {

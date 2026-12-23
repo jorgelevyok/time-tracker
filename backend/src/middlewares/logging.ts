@@ -1,3 +1,7 @@
+/**
+ * Middleware de logging.
+ * Registra método, ruta, query, body (sin contraseñas) y el tiempo de cada request.
+ */
 import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
 
@@ -13,10 +17,12 @@ export class LoggingMiddleware implements NestMiddleware {
         this.logger.debug(`<--- Incoming Request ---> ${method} ${requestPath}`);
         this.logger.debug(`<--- Query Params ---> ${JSON.stringify(query, null, 4)}`);
 
+        // GET y DELETE no suelen llevar body; el resto se loguea con la contraseña oculta.
         if (!['GET', 'DELETE'].includes(method)) {
             this.logger.debug(`<--- Request Body ---> ${JSON.stringify(this.redact(body), null, 4)}`);
         }
 
+        // Cuando termina la respuesta, deja el status y la duración.
         res.on('finish', () => {
             const endTime = Date.now() - startTime;
             if (res.statusCode >= 400) {
@@ -29,6 +35,7 @@ export class LoggingMiddleware implements NestMiddleware {
         next();
     }
 
+    /** Evita escribir contraseñas en los logs. */
     private redact(body: unknown): unknown {
         if (!body || typeof body !== 'object') {
             return body;

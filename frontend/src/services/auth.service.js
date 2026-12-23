@@ -1,3 +1,7 @@
+/**
+ * Llamadas de autenticación.
+ * Tras login o registro guarda el token de sesión.
+ */
 import { api, setToken } from "./api.js"
 
 export async function register({ user_email, user_password, user_display_name }) {
@@ -21,6 +25,7 @@ export async function login({ user_email, user_password }) {
   return data
 }
 
+/** Borra el token local. El backend no tiene endpoint de logout. */
 export function logout() {
   setToken(null)
 }

@@ -1,3 +1,7 @@
+/**
+ * Diálogo de confirmación.
+ * Se usa, por ejemplo, antes de eliminar un registro. Atrapa el foco y se cierra con Escape.
+ */
 import { useEffect, useId, useRef } from "react"
 import { createPortal } from "react-dom"
 import Button from "../../form/Button/Button.jsx"
@@ -63,6 +67,7 @@ function ConfirmDialog({
       const last = focusable[focusable.length - 1]
       const active = document.activeElement
 
+      // Mantiene el foco dentro del diálogo.
       if (event.shiftKey && active === first) {
         event.preventDefault()
         last.focus()

@@ -1,3 +1,7 @@
+/**
+ * Paginación del listado de registros.
+ * Muestra hasta 5 números de página alrededor de la actual.
+ */
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import "./Pagination.css"
 

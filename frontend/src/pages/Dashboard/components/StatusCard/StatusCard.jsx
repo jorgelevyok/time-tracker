@@ -1,3 +1,7 @@
+/**
+ * Tarjeta clickeable de un estado.
+ * Al seleccionarla, el dashboard filtra el listado por ese estado.
+ */
 import { CircleX, Clock, SquareCheck } from "lucide-react"
 import { ENTRY_STATUS, STATUS_DETAILS } from "../../../../constants/entryStatus.js"
 import "./StatusCard.css"

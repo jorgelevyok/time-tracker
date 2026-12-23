@@ -1,3 +1,4 @@
+/* Tarjeta clickeable de un estado (hecho, pendiente, no hecho). */
 .status-card {
   container-type: inline-size;
   display: flex;

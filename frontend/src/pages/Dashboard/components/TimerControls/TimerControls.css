@@ -1,3 +1,4 @@
+/* Botones de iniciar, pausar, reanudar y finalizar el temporizador. */
 .timer-controls {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

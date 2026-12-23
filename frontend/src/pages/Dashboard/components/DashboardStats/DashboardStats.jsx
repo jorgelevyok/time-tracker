@@ -1,3 +1,6 @@
+/**
+ * Estadísticas del dashboard: horas de hoy, horas de la semana y cantidad de proyectos.
+ */
 import { Calendar, Clock, Layers } from "lucide-react"
 import StatCard from "../../../../components/ui/StatCard/StatCard.jsx"
 import "./DashboardStats.css"

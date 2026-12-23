@@ -1,3 +1,7 @@
+/**
+ * Calcula estadísticas del dashboard a partir de registros y proyectos.
+ * Hoy el Dashboard arma estos números en el cliente con utils/entries.js.
+ */
 import { ENTRY_STATUS } from "../constants/entryStatus.js"
 import { endOfWeek, startOfWeek, toDateKey } from "../utils/time.js"
 import { getAll as getProjects } from "./projects.service.js"
@@ -11,6 +15,7 @@ function emptyCounts() {
   }
 }
 
+/** Suma minutos de hoy, de la semana, cantidad de proyectos y conteo por estado. */
 export async function getStats(date = new Date()) {
   const [entries, projects] = await Promise.all([getTimeEntries(), getProjects()])
   const list = Array.isArray(entries) ? entries : []

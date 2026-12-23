@@ -1,3 +1,7 @@
+/**
+ * Módulo de registros de tiempo (cards).
+ * El frontend consume estos endpoints como /cards.
+ */
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TimeEntry } from '../../datasources/time_tracker/entities/time_entry.entity.js';

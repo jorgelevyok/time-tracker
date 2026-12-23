@@ -1,3 +1,7 @@
+/**
+ * Tarjeta de un registro.
+ * Muestra proyecto, título, fecha, duración, estado y acciones de editar/eliminar.
+ */
 import { Calendar, Pencil, Trash } from "lucide-react"
 import { ENTRY_STATUS } from "../../../../constants/entryStatus.js"
 import { formatEntryDate, formatMinutes } from "../../../../utils/time.js"

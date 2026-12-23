@@ -1,3 +1,6 @@
+/**
+ * Tarjeta de una métrica: ícono, etiqueta y valor.
+ */
 import "./StatCard.css"
 
 function StatCard({ icon, label, value, tone }) {

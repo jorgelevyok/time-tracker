@@ -1,3 +1,7 @@
+/**
+ * Selector de estado de un registro.
+ * Cambia entre Hecho, Pendiente y No hecho.
+ */
 import { CircleX, Clock, SquareCheck } from "lucide-react"
 import { ENTRY_STATUS, STATUS_DETAILS } from "../../../../constants/entryStatus.js"
 import Select from "../../../../components/form/Select/Select.jsx"

@@ -1,3 +1,7 @@
+/**
+ * Temporizador del dashboard.
+ * Mide una tarea, permite pausar/reanudar y al finalizar la guarda como registro hecho.
+ */
 import { Layers, Pencil } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import Input from "../../../../components/form/Input/Input.jsx"
@@ -9,6 +13,7 @@ import "./Timer.css"
 function Timer({ projects, disabled, onSave }) {
   const [projectId, setProjectId] = useState("")
   const [task, setTask] = useState("")
+  // idle | running | paused
   const [status, setStatus] = useState("idle")
   const [elapsed, setElapsed] = useState(0)
   const [error, setError] = useState("")
@@ -16,6 +21,7 @@ function Timer({ projects, disabled, onSave }) {
   const startedAtRef = useRef(0)
   const accumulatedRef = useRef(0)
 
+  // Mientras corre, actualiza el reloj cada 250 ms.
   useEffect(() => {
     if (status !== "running") return undefined
 
@@ -29,6 +35,7 @@ function Timer({ projects, disabled, onSave }) {
     return () => window.clearInterval(timerId)
   }, [status])
 
+  /** Segundos transcurridos, incluyendo el tramo actual si está corriendo. */
   function currentElapsed() {
     if (status !== "running") return accumulatedRef.current
     return accumulatedRef.current + Math.floor((Date.now() - startedAtRef.current) / 1000)
@@ -62,6 +69,7 @@ function Timer({ projects, disabled, onSave }) {
     setStatus("running")
   }
 
+  /** Detiene el reloj y guarda el registro. Redondea a minutos, con mínimo 1. */
   async function handleStop() {
     const seconds = currentElapsed()
     accumulatedRef.current = seconds
@@ -90,6 +98,7 @@ function Timer({ projects, disabled, onSave }) {
     }
   }
 
+  // Proyecto y tarea no se pueden cambiar mientras el timer está activo.
   const locked = disabled || saving || status !== "idle"
 
   return (

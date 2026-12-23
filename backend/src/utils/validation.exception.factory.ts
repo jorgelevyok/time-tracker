@@ -1,6 +1,11 @@
+/**
+ * Convierte los errores de class-validator en un BadRequestException
+ * con la lista de mensajes, incluyendo errores anidados.
+ */
 import { BadRequestException } from '@nestjs/common';
 import { ValidationError } from 'class-validator';
 
+/** Aplana el árbol de errores de validación. */
 const flattenValidationErrors = (errors: ValidationError[]): ValidationError[] => {
     const result: ValidationError[] = [];
     for (const error of errors) {

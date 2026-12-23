@@ -1,3 +1,7 @@
+/**
+ * Guard global de autenticación.
+ * Exige un Bearer token válido, salvo en rutas marcadas con @Public().
+ */
 import { CanActivate, ExecutionContext, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
@@ -6,7 +10,10 @@ import { RESPONSES } from '../config/constants.js';
 import { ServiceError } from '../utils/service.error.js';
 import { TokensService } from '../utils/tokens.service.js';
 
+/** Clave de metadata para marcar un endpoint como público. */
 export const IS_PUBLIC_KEY = 'isPublic';
+
+/** Decorador para saltar la autenticación en login, registro u otras rutas abiertas. */
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
 @Injectable()
@@ -18,6 +25,7 @@ export class AuthGuard implements CanActivate {
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
+        // Mira si el handler o el controller están marcados como públicos.
         const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
             context.getHandler(),
             context.getClass(),
@@ -27,6 +35,7 @@ export class AuthGuard implements CanActivate {
         const token = this.extractTokenFromHeader(request);
 
         if (isPublic) {
+            // En rutas públicas, si llega un token válido igual se guarda el usuario.
             if (token) {
                 try {
                     const payload = await this.tokensService.decode(token);
@@ -43,6 +52,7 @@ export class AuthGuard implements CanActivate {
         }
 
         try {
+            // Decodifica el JWT y deja el usuario disponible para @User().
             const payload = await this.tokensService.decode(token);
             this.cls.set('authUser', payload);
         } catch {
@@ -52,6 +62,7 @@ export class AuthGuard implements CanActivate {
         return true;
     }
 
+    /** Extrae el token del header Authorization: Bearer <token>. */
     private extractTokenFromHeader(request: Request): string | undefined {
         const [type, token] = request.headers.authorization?.split(' ') ?? [];
         return type === 'Bearer' ? token : undefined;

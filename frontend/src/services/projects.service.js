@@ -1,3 +1,6 @@
+/**
+ * Llamadas de proyectos.
+ */
 import { api } from "./api.js"
 
 export async function getAll() {

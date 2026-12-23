@@ -1,3 +1,6 @@
+/**
+ * Configuración de ESLint para archivos JS/JSX del frontend.
+ */
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

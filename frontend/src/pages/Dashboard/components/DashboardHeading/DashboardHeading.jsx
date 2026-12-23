@@ -1,3 +1,7 @@
+/**
+ * Encabezado del dashboard.
+ * Muestra la fecha de hoy, el título y un subtítulo.
+ */
 import { formatHeadingDate } from "../../../../utils/time.js"
 import "./DashboardHeading.css"
 

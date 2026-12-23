@@ -1,3 +1,6 @@
+/**
+ * Migración: crea la tabla projects e inserta los proyectos compartidos iniciales.
+ */
 import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
 export class CreateTableProjects1788000003000 implements MigrationInterface {
@@ -55,6 +58,7 @@ export class CreateTableProjects1788000003000 implements MigrationInterface {
             true,
         );
 
+        // Proyectos de ejemplo visibles para todos los usuarios (sin dueño).
         await queryRunner.query(
             `INSERT INTO "projects" ("project_id_public", "project_name", "project_description", "project_sort")
              VALUES ($1, $2, $3, $4), ($5, $6, $7, $8), ($9, $10, $11, $12)`,

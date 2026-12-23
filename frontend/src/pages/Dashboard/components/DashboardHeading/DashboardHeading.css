@@ -1,3 +1,4 @@
+/* Encabezado del dashboard: fecha, título y subtítulo. */
 .dashboard-heading {
   display: flex;
   flex-direction: column;

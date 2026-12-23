@@ -1,8 +1,14 @@
+/**
+ * Cliente HTTP de la API.
+ * Guarda el JWT, lo manda en cada request y normaliza errores y respuestas.
+ */
 import axios from "axios"
 
 const TOKEN_KEY = "time_tracker_token"
+/** Evento para avisar a la UI cuando cambia el token (login, logout o 401). */
 export const AUTH_CHANGE_EVENT = "time_tracker_auth"
 
+/** Error de API con mensaje, status y detalle de la respuesta. */
 export class ApiError extends Error {
   constructor(message, { status = 0, details = null } = {}) {
     super(message)
@@ -23,6 +29,7 @@ export function getToken() {
   return localStorage.getItem(TOKEN_KEY)
 }
 
+/** Guarda o borra el token y avisa a AuthProvider. */
 export function setToken(token) {
   if (token) {
     localStorage.setItem(TOKEN_KEY, token)
@@ -33,6 +40,7 @@ export function setToken(token) {
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT))
 }
 
+/** Extrae un mensaje legible, priorizando el texto en español. */
 function readMessage(payload) {
   if (!payload) return "No se pudo completar la solicitud."
   if (typeof payload === "string") return payload
@@ -77,6 +85,7 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => {
+    // El backend envuelve los datos en { success, data }.
     const body = response.data
     if (body && typeof body === "object" && body.success === true && "data" in body) {
       response.data = body.data
@@ -88,6 +97,7 @@ api.interceptors.response.use(
     const url = error.config?.url ?? ""
     const isCredentialRequest = url.includes("/auth/login") || url.includes("/auth/register")
 
+    // Un 401 fuera de login/registro cierra la sesión.
     if (status === 401 && !isCredentialRequest) {
       setToken(null)
     }

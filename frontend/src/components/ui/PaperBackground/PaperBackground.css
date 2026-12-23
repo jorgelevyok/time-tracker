@@ -1,3 +1,4 @@
+/* Fondo de papel de las pantallas de la app. */
 .paper-background {
   min-height: 100vh;
   background-color: var(--color-green-soft);

@@ -1,3 +1,7 @@
+/**
+ * Botón reutilizable.
+ * Mientras isLoading es true se deshabilita y muestra loadingLabel.
+ */
 import './Button.css'
 
 function Button({

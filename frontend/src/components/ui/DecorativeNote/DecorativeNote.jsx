@@ -1,3 +1,6 @@
+/**
+ * Ilustración decorativa de una nota, usada en login y registro.
+ */
 import noteUrl from '../../../assets/images/decorations/time-note.png'
 import './DecorativeNote.css'
 

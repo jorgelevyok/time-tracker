@@ -1,3 +1,4 @@
+/* Barra superior con logo, usuario y cierre de sesión. */
 .app-header {
   display: flex;
   align-items: center;

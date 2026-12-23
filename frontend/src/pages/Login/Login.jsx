@@ -1,3 +1,7 @@
+/**
+ * Pantalla de inicio de sesión.
+ * Valida email y contraseña, llama a la API y redirige al dashboard.
+ */
 import { ArrowRight, Mail } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,6 +29,7 @@ function Login() {
   const { login } = useAuth();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
+  // Evita un segundo submit mientras la request sigue en curso.
   const isSubmittingRef = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

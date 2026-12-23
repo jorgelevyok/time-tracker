@@ -1,3 +1,7 @@
+/**
+ * Validación de formularios.
+ * Cada regla devuelve un mensaje de error o null si el valor es válido.
+ */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function textValue(value) {
@@ -42,6 +46,7 @@ export function pattern(expression, message = "El valor no tiene el formato espe
   }
 }
 
+/** Corre el esquema campo por campo y se queda con el primer error de cada uno. */
 export function validate(values, schema) {
   const errors = {}
 
@@ -62,6 +67,7 @@ export function isValid(errors) {
   return Object.keys(errors).length === 0
 }
 
+/** Pone el foco en el primer campo inválido. */
 export function focusFirstInvalid(errors, fields) {
   const name = Object.keys(errors)[0]
   if (!name) return null

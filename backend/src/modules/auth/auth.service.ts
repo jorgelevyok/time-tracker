@@ -1,3 +1,7 @@
+/**
+ * Lógica de autenticación.
+ * Registra usuarios, valida credenciales y emite un JWT de sesión.
+ */
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -17,6 +21,7 @@ export class AuthService {
         private readonly hashService: HashService,
     ) {}
 
+    /** Crea la cuenta si el email no existe y abre una sesión. */
     async register(body: PostRegisterBodyDTO) {
         const email = body.user_email.toLowerCase().trim();
         const existingEmail = await this.userRepository.findOne({
@@ -40,6 +45,7 @@ export class AuthService {
         return this.issueSession(user);
     }
 
+    /** Valida email, estado de la cuenta y contraseña, y abre una sesión. */
     async login(body: PostSignInBodyDTO) {
         const email = body.user_email.toLowerCase().trim();
         const user = await this.findUserByEmail(email);
@@ -59,6 +65,7 @@ export class AuthService {
         return this.issueSession(user);
     }
 
+    /** Devuelve el usuario activo asociado al token. */
     async me(userId: number) {
         const user = await this.userRepository.findOne({
             where: { user_id: userId, user_is_active: true },
@@ -71,6 +78,7 @@ export class AuthService {
         return this.toPublicUser(user);
     }
 
+    /** Busca por email e incluye el hash, que por defecto no se selecciona. */
     private findUserByEmail(email: string) {
         return this.userRepository
             .createQueryBuilder('user')
@@ -79,6 +87,7 @@ export class AuthService {
             .getOne();
     }
 
+    /** Actualiza el último login y genera el token de sesión. */
     private async issueSession(user: User) {
         user.user_last_login_at = new Date();
         const savedUser = await this.userRepository.save(user);
@@ -95,6 +104,7 @@ export class AuthService {
         };
     }
 
+    /** Quita el hash y otros datos internos antes de responder al cliente. */
     private toPublicUser(user: User) {
         return {
             user_id: user.user_id,

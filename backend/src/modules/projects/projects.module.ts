@@ -1,3 +1,7 @@
+/**
+ * Módulo de proyectos.
+ * Lista y crea los proyectos visibles para el usuario autenticado.
+ */
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Project } from '../../datasources/time_tracker/entities/project.entity.js';

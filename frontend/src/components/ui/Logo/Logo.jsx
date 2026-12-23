@@ -1,3 +1,6 @@
+/**
+ * Logotipo de Time Tracker.
+ */
 import logoUrl from "../../../assets/images/timer-clock-logo.png";
 import "./Logo.css";
 

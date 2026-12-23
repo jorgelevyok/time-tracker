@@ -1,3 +1,6 @@
+/**
+ * Migración: habilita uuid-ossp para generar UUID en PostgreSQL.
+ */
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class CreateExtensionUuidOssp1788000001000 implements MigrationInterface {

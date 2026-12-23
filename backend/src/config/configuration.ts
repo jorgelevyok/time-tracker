@@ -1,3 +1,7 @@
+/**
+ * Lee las variables de entorno y las agrupa para ConfigService.
+ * Si falta un valor, usa un default de desarrollo.
+ */
 export default () => ({
     serviceName: process.env.SERVICE_NAME || 'time_tracker',
     environment: process.env.NODE_ENV || 'development',

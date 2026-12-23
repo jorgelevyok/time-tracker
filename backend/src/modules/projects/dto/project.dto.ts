@@ -1,3 +1,6 @@
+/**
+ * DTO para crear un proyecto.
+ */
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class PostProjectBodyDTO {

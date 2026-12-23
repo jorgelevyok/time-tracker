@@ -1,3 +1,7 @@
+/**
+ * Proveedor de sesión.
+ * Al montar, si hay token consulta /auth/me. También expone login, register y logout.
+ */
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { login as loginRequest, logout as logoutRequest, register as registerRequest } from "../services/auth.service.js"
 import { AUTH_CHANGE_EVENT, getToken, setToken } from "../services/api.js"
@@ -6,6 +10,7 @@ import { AuthContext } from "./auth-context.js"
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
+  // ready evita redirigir antes de saber si el token sigue siendo válido.
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -19,6 +24,7 @@ export function AuthProvider({ children }) {
         setReady(true)
       })
       .catch(() => {
+        // Token inválido o API caída: se limpia la sesión.
         if (cancelled) return
         setToken(null)
         setUser(null)

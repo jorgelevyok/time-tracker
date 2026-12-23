@@ -1,3 +1,7 @@
+/**
+ * Modal para crear o editar un registro de tiempo.
+ * Si recibe entry, precarga los datos; si no, arranca vacío.
+ */
 import { useEffect, useId, useRef, useState } from "react"
 import Button from "../../../../components/form/Button/Button.jsx"
 import Input from "../../../../components/form/Input/Input.jsx"

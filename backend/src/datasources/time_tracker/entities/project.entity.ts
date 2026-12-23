@@ -1,3 +1,7 @@
+/**
+ * Entidad de proyectos.
+ * Un proyecto puede ser compartido (sin dueño) o pertenecer a un usuario.
+ */
 import {
     Column,
     CreateDateColumn,
@@ -15,9 +19,11 @@ export class Project {
     @PrimaryGeneratedColumn()
     project_id: number;
 
+    /** UUID público que usa el frontend. */
     @Column({ type: 'uuid', unique: true, default: () => 'uuid_generate_v4()' })
     project_id_public: string;
 
+    /** Dueño del proyecto. null significa que es un proyecto compartido. */
     @ManyToOne(() => User, { nullable: true })
     @JoinColumn({ name: 'project_user_id' })
     user: User | null;
@@ -28,6 +34,7 @@ export class Project {
     @Column({ type: 'varchar', length: 255, nullable: true })
     project_description: string | null;
 
+    /** Orden de aparición en el listado. */
     @Column({ type: 'int', default: 0 })
     project_sort: number;
 

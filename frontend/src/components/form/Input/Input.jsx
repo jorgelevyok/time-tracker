@@ -1,3 +1,7 @@
+/**
+ * Campo de texto reutilizable.
+ * Incluye label, ícono opcional, mensaje de error y atributos de accesibilidad.
+ */
 import './Input.css'
 
 function Input({

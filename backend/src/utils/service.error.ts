@@ -1,3 +1,7 @@
+/**
+ * Error de negocio de la API.
+ * Los servicios lo lanzan con un código HTTP y un mensaje de RESPONSES.
+ */
 import { HttpException } from '@nestjs/common';
 
 interface ServiceErrorResponse {

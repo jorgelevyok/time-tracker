@@ -1,3 +1,7 @@
+/**
+ * Módulo de autenticación.
+ * Expone registro, login y consulta del usuario actual.
+ */
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../../datasources/time_tracker/entities/user.entity.js';

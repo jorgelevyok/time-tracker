@@ -1,3 +1,7 @@
+/**
+ * Dashboard principal.
+ * Carga proyectos y registros, muestra estadísticas, el temporizador y el listado con filtros.
+ */
 import { Plus } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import Button from "../../components/form/Button/Button.jsx"
@@ -30,6 +34,7 @@ import "./Dashboard.css"
 const DESKTOP_QUERY = "(min-width: 861px)"
 const MOBILE_PAGE_SIZE = 4
 
+/** Indica si el viewport coincide con una media query y se actualiza al redimensionar. */
 function useMediaQuery(query) {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches)
 
@@ -70,6 +75,7 @@ function Dashboard() {
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const today = useMemo(() => new Date(), [])
 
+  // Carga inicial de proyectos y registros.
   useEffect(() => {
     let cancelled = false
 
@@ -113,6 +119,7 @@ function Dashboard() {
     return sortEntries(filterEntries(entries, { query, projectId, status }), sort)
   }, [entries, query, projectId, status, sort])
 
+  // En desktop calcula cuántas tarjetas entran en el alto disponible.
   useEffect(() => {
     if (!isDesktop) return undefined
 
@@ -152,6 +159,7 @@ function Dashboard() {
     )
   }
 
+  /** Cambia el estado de forma optimista y revierte si la API falla. */
   async function handleStatusChange(entryIdPublic, nextStatus) {
     const previous = entries.find((entry) => entry.entry_id_public === entryIdPublic)
     if (!previous || previous.entry_status === nextStatus) return
@@ -233,6 +241,7 @@ function Dashboard() {
     }
   }
 
+  /** Un segundo click en la misma tarjeta de estado quita el filtro. */
   function handleStatusToggle(nextStatus) {
     setStatus((current) => (current === nextStatus ? STATUS_FILTER_ALL : nextStatus))
     setPage(1)

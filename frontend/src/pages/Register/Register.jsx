@@ -1,3 +1,7 @@
+/**
+ * Pantalla de registro.
+ * Valida nombre, email y contraseña, crea la cuenta y entra al dashboard.
+ */
 import { ArrowRight, Mail, User } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";

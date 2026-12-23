@@ -1,9 +1,14 @@
+/**
+ * Tests unitarios de AuthService.
+ * Cubren registro, login y los rechazos por email, cuenta o contraseña.
+ */
 import { describe, expect, it, vi } from 'vitest';
 import { RESPONSES } from '../../config/constants.js';
 import { User } from '../../datasources/time_tracker/entities/user.entity.js';
 import { ServiceError } from '../../utils/service.error.js';
 import { AuthService } from './auth.service.js';
 
+/** Arma un usuario de prueba. */
 function buildUser(overrides: Partial<User> = {}): User {
     return {
         user_id: 1,
@@ -20,6 +25,7 @@ function buildUser(overrides: Partial<User> = {}): User {
     };
 }
 
+/** Crea el servicio con repositorio, tokens y hash simulados. */
 function createService() {
     const queryBuilder = {
         addSelect: vi.fn().mockReturnThis(),

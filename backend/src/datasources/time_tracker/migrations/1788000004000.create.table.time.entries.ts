@@ -1,3 +1,6 @@
+/**
+ * Migración: crea la tabla time_entries con claves foráneas, índice y checks de duración y estado.
+ */
 import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
 export class CreateTableTimeEntries1788000004000 implements MigrationInterface {

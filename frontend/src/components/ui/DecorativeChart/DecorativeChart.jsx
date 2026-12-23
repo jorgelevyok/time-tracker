@@ -1,3 +1,6 @@
+/**
+ * Ilustración decorativa de un gráfico, usada en login y registro.
+ */
 import chartUrl from '../../../assets/images/decorations/bar-chart.png'
 import './DecorativeChart.css'
 

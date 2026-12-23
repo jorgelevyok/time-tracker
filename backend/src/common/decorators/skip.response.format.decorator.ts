@@ -1,3 +1,6 @@
+/**
+ * Decorador para que un endpoint no use el formato estándar de respuesta.
+ */
 import { SetMetadata } from '@nestjs/common';
 
 export const SKIP_RESPONSE_FORMAT_KEY = 'skipResponseFormat';

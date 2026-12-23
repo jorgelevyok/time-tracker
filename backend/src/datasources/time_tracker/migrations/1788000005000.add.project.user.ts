@@ -1,3 +1,7 @@
+/**
+ * Migración: agrega el dueño opcional de un proyecto (project_user_id).
+ * Si queda en null, el proyecto es compartido.
+ */
 import { MigrationInterface, QueryRunner, TableColumn, TableForeignKey, TableIndex } from 'typeorm';
 
 export class AddProjectUser1788000005000 implements MigrationInterface {

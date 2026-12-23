@@ -1,3 +1,6 @@
+/**
+ * Ilustración decorativa de un checklist, usada en login y registro.
+ */
 import checklistUrl from '../../../assets/images/decorations/time-checklist.png'
 import './DecorativeChecklist.css'
 

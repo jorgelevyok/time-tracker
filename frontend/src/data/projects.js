@@ -1,3 +1,7 @@
+/**
+ * Datos de ejemplo de proyectos.
+ * Coinciden con los proyectos compartidos que inserta la migración del backend.
+ */
 export const PROJECT_IDS = {
   frontend: "4f8c2a10-6d3b-4e91-8a27-1b6c9d0e5f42",
   backend: "9a1e7c33-2b84-4f06-9d58-7e3a1c6b0d19",

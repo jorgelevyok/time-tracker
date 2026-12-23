@@ -1,9 +1,15 @@
+/**
+ * Constantes compartidas de la API: estados de un registro y mensajes de error bilingües.
+ */
+
+/** Estados posibles de un registro de tiempo. */
 export enum EntryStatus {
     DONE = 'DONE',
     PENDING = 'PENDING',
     NOT_DONE = 'NOT_DONE',
 }
 
+/** Catálogo de respuestas de error. Cada una tiene código HTTP y mensaje en español e inglés. */
 export const RESPONSES = {
     INTERNAL_SERVER_ERROR: {
         statusCode: 500,

@@ -1,7 +1,11 @@
+/**
+ * Operaciones sobre la lista de registros: conteos, minutos, filtros y orden.
+ */
 import { ENTRY_STATUS, STATUS_FILTER_ALL, STATUS_SORT_RANK } from "../constants/entryStatus.js"
 import { ENTRY_SORT } from "../constants/entrySort.js"
 import { endOfWeek, startOfWeek, toDateKey } from "./time.js"
 
+/** Cuenta cuántos registros hay en cada estado. */
 export function countByStatus(entries) {
   const counts = {
     [ENTRY_STATUS.DONE]: 0,
@@ -18,6 +22,7 @@ export function countByStatus(entries) {
   return counts
 }
 
+/** Suma los minutos de los registros de una fecha. */
 export function minutesOnDate(entries, date) {
   const key = toDateKey(date)
   return entries.reduce(
@@ -27,6 +32,7 @@ export function minutesOnDate(entries, date) {
   )
 }
 
+/** Suma los minutos de la semana (lunes a domingo) de la fecha dada. */
 export function minutesInWeek(entries, date) {
   const start = toDateKey(startOfWeek(date))
   const end = toDateKey(endOfWeek(date))
@@ -39,6 +45,7 @@ export function minutesInWeek(entries, date) {
   )
 }
 
+/** Pasa el texto a minúsculas y saca tildes para buscar sin distinguir acentos. */
 function fold(value) {
   return String(value ?? "")
     .toLocaleLowerCase("es")
@@ -46,6 +53,7 @@ function fold(value) {
     .replace(/[\u0300-\u036f]/g, "")
 }
 
+/** Filtra por proyecto, estado y texto en título o descripción. */
 export function filterEntries(entries, { query, projectId, status }) {
   const needle = fold(query.trim())
 
@@ -57,6 +65,7 @@ export function filterEntries(entries, { query, projectId, status }) {
   })
 }
 
+/** Ordena del más reciente al más antiguo. */
 function byRecent(left, right) {
   if (left.entry_date !== right.entry_date) return left.entry_date < right.entry_date ? 1 : -1
   if (left.entry_created_at !== right.entry_created_at) {
@@ -65,6 +74,7 @@ function byRecent(left, right) {
   return left.entry_id_public < right.entry_id_public ? 1 : -1
 }
 
+/** Ordena una copia de la lista según la opción elegida. */
 export function sortEntries(entries, sort) {
   const list = [...entries]
 

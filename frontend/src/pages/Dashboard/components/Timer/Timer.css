@@ -1,3 +1,4 @@
+/* Panel del temporizador: reloj, campos y mensaje. */
 .timer {
   container-type: inline-size;
   position: relative;

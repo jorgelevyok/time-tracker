@@ -1,3 +1,7 @@
+/**
+ * Interceptor que da un formato uniforme a las respuestas exitosas.
+ * Si el handler usa @SkipResponseFormat(), deja pasar el valor original.
+ */
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
@@ -17,6 +21,7 @@ export class ResponseFormatInterceptor implements NestInterceptor {
             return next.handle();
         }
 
+        // El frontend lee body.data cuando success es true.
         return next.handle().pipe(
             map((data: any) => ({
                 success: true,

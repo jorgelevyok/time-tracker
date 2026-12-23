@@ -1,3 +1,6 @@
+/**
+ * Consulta el usuario de la sesión actual.
+ */
 import { api } from "./api.js"
 
 export async function getCurrentUser() {

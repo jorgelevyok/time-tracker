@@ -1,3 +1,7 @@
+/**
+ * Datasource de Time Tracker.
+ * Conecta TypeORM a PostgreSQL, crea la base si no existe y corre las migraciones al arrancar.
+ */
 import { Global, Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -24,6 +28,7 @@ const dataSourceName = 'TIME_TRACKER';
             useFactory: (configService: ConfigService): DataSourceOptions => {
                 const databaseName = configService.get<string>('databases.time_tracker.name');
 
+                // Evita interpolar un nombre de base inseguro en SQL.
                 if (!databaseName || !/^[A-Za-z0-9_]+$/.test(databaseName)) {
                     throw new Error('Invalid TIME_TRACKER_DATABASE_NAME');
                 }
@@ -36,6 +41,7 @@ const dataSourceName = 'TIME_TRACKER';
                     password: configService.get<string>('databases.time_tracker.password'),
                     database: databaseName,
                     schema: 'public',
+                    // El esquema lo manejan las migraciones, no synchronize.
                     synchronize: false,
                     logging: configService.get<boolean>('debug', false),
                     entities: [User, Project, TimeEntry],
@@ -60,6 +66,7 @@ const dataSourceName = 'TIME_TRACKER';
                     throw new Error('Invalid database name');
                 }
 
+                // Se conecta a la base postgres para poder crear time_tracker si falta.
                 const admin = new DataSource({
                     type: 'postgres',
                     host: options.host,
@@ -94,6 +101,7 @@ const dataSourceName = 'TIME_TRACKER';
                     await dataSource.query('GRANT ALL ON SCHEMA public TO public');
                     await dataSource.query('GRANT ALL ON SCHEMA public TO postgres');
 
+                    // Aplica solo las migraciones que todavía no corrieron.
                     const migrationExecutor = new MigrationExecutor(dataSource);
                     await migrationExecutor.executePendingMigrations();
 

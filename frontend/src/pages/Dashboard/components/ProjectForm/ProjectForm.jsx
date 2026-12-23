@@ -1,3 +1,7 @@
+/**
+ * Modal para crear un proyecto.
+ * Pide nombre obligatorio y una descripción opcional.
+ */
 import { useEffect, useId, useRef, useState } from "react"
 import Button from "../../../../components/form/Button/Button.jsx"
 import Input from "../../../../components/form/Input/Input.jsx"

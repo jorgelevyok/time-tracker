@@ -1,3 +1,7 @@
+/**
+ * Punto de entrada del frontend.
+ * Carga las tipografías, los estilos globales y monta la app en #root.
+ */
 import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/space-grotesk/400.css";

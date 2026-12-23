@@ -1,3 +1,7 @@
+/**
+ * Botones del temporizador.
+ * Cada acción se habilita según el estado: idle, running o paused.
+ */
 import { Pause, Play, Square } from "lucide-react"
 import Button from "../../../../components/form/Button/Button.jsx"
 import "./TimerControls.css"

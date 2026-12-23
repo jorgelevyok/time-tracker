@@ -1,3 +1,7 @@
+/**
+ * Decorador @User().
+ * Recupera del contexto CLS el usuario autenticado que dejó el AuthGuard.
+ */
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { ClsServiceManager } from 'nestjs-cls';
 

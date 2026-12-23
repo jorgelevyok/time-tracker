@@ -1,3 +1,7 @@
+/**
+ * Resumen de estados.
+ * Muestra cuántos registros hay en Hecho, Pendiente y No hecho, y permite filtrar al hacer click.
+ */
 import { ENTRY_STATUS } from "../../../../constants/entryStatus.js"
 import { formatCount } from "../../../../utils/time.js"
 import StatusCard from "../StatusCard/StatusCard.jsx"

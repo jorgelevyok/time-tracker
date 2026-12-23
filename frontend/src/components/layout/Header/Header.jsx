@@ -1,3 +1,7 @@
+/**
+ * Encabezado de la app autenticada.
+ * Muestra el nombre del usuario y permite cerrar sesión.
+ */
 import { LogOut, User } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../../../context/auth-context.js"

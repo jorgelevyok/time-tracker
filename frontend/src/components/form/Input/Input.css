@@ -1,3 +1,4 @@
+/* Campo de texto: label, control, ícono y error. */
 .field {
   display: flex;
   flex-direction: column;
