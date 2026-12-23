@@ -2,7 +2,7 @@
 
 Interfaz web de Time Tracker. Permite registrarse, iniciar sesión y gestionar proyectos y registros de tiempo desde un dashboard.
 
-La documentación general del proyecto está en [`../README.md`](../README.md). El backend está en [`../backend`](../backend).
+La documentación general del proyecto está en [`../README.md`](../README.md). El backend está en [`../backend`](../backend). Los archivos de la raíz, fuera de `src`, están explicados en [`ARCHIVOS.md`](./ARCHIVOS.md).
 
 ## Tecnologías
 

@@ -2,7 +2,7 @@
 
 API REST de Time Tracker. Expone autenticación, proyectos y registros de tiempo. Está construida con NestJS, TypeORM y PostgreSQL.
 
-La documentación general del proyecto está en [`../README.md`](../README.md).
+La documentación general del proyecto está en [`../README.md`](../README.md). Los archivos de la raíz, fuera de `src`, están explicados en [`ARCHIVOS.md`](./ARCHIVOS.md).
 
 ## Tecnologías
 
