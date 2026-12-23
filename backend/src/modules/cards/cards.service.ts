@@ -3,61 +3,19 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuthUserDTO } from '../../common/dto/common.dto.js';
 import { EntryStatus, RESPONSES } from '../../config/constants.js';
-import { Project } from '../../datasources/time_tracker/entities/project.entity.js';
 import { TimeEntry } from '../../datasources/time_tracker/entities/time_entry.entity.js';
 import { User } from '../../datasources/time_tracker/entities/user.entity.js';
 import { ServiceError } from '../../utils/service.error.js';
+import { ProjectsService } from '../projects/projects.service.js';
 import { GetCardsQueryDTO, PatchCardBodyDTO, PostCardBodyDTO } from './dto/card.dto.js';
-import { PostProjectBodyDTO } from './dto/project.dto.js';
 
 @Injectable()
 export class CardsService {
     constructor(
         @InjectRepository(TimeEntry, 'TIME_TRACKER')
         private readonly entryRepository: Repository<TimeEntry>,
-        @InjectRepository(Project, 'TIME_TRACKER')
-        private readonly projectRepository: Repository<Project>,
+        private readonly projectsService: ProjectsService,
     ) {}
-
-    async listProjects(user: AuthUserDTO) {
-        const projects = await this.visibleProjectsQuery(user)
-            .orderBy('project.project_sort', 'ASC')
-            .addOrderBy('project.project_name', 'ASC')
-            .getMany();
-
-        return projects.map((project) => this.toProject(project));
-    }
-
-    async createProject(user: AuthUserDTO, body: PostProjectBodyDTO) {
-        const name = body.project_name.trim();
-
-        if (!name) {
-            throw new ServiceError(RESPONSES.BAD_REQUEST);
-        }
-
-        const duplicate = await this.visibleProjectsQuery(user)
-            .andWhere('LOWER(project.project_name) = LOWER(:name)', { name })
-            .getOne();
-
-        if (duplicate) {
-            throw new ServiceError(RESPONSES.DUPLICATE_PROJECT);
-        }
-
-        const lastProject = await this.visibleProjectsQuery(user)
-            .orderBy('project.project_sort', 'DESC')
-            .getOne();
-
-        const project = await this.projectRepository.save(
-            this.projectRepository.create({
-                user: { user_id: user.user_id } as User,
-                project_name: name,
-                project_description: this.cleanDescription(body.project_description),
-                project_sort: (lastProject?.project_sort ?? 0) + 1,
-            }),
-        );
-
-        return this.toProject(project);
-    }
 
     async list(user: AuthUserDTO, query: GetCardsQueryDTO) {
         const entries = this.entryRepository
@@ -88,7 +46,7 @@ export class CardsService {
     }
 
     async create(user: AuthUserDTO, body: PostCardBodyDTO) {
-        const project = await this.findProject(user, body.project_id_public);
+        const project = await this.projectsService.findVisible(user, body.project_id_public);
         const title = body.entry_title.trim();
 
         if (!title) {
@@ -115,7 +73,7 @@ export class CardsService {
         const entry = await this.findOwnedEntry(user, entryIdPublic);
 
         if (body.project_id_public) {
-            entry.project = await this.findProject(user, body.project_id_public);
+            entry.project = await this.projectsService.findVisible(user, body.project_id_public);
         }
 
         if (body.entry_title !== undefined) {
@@ -151,34 +109,6 @@ export class CardsService {
         const entry = await this.findOwnedEntry(user, entryIdPublic);
         await this.entryRepository.softRemove(entry);
         return { entry_id_public: entry.entry_id_public };
-    }
-
-    private visibleProjectsQuery(user: AuthUserDTO) {
-        return this.projectRepository
-            .createQueryBuilder('project')
-            .leftJoin('project.user', 'owner')
-            .where('(owner.user_id IS NULL OR owner.user_id = :userId)', { userId: user.user_id });
-    }
-
-    private async findProject(user: AuthUserDTO, projectIdPublic: string) {
-        const project = await this.projectRepository.findOne({
-            where: { project_id_public: projectIdPublic },
-            relations: { user: true },
-        });
-
-        if (!project || (project.user && project.user.user_id !== user.user_id)) {
-            throw new ServiceError(RESPONSES.PROJECT_NOT_FOUND);
-        }
-
-        return project;
-    }
-
-    private toProject(project: Project) {
-        return {
-            project_id_public: project.project_id_public,
-            project_name: project.project_name,
-            project_description: project.project_description,
-        };
     }
 
     private async findOwnedEntry(user: AuthUserDTO, entryIdPublic: string) {

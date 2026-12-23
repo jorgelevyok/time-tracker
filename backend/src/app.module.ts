@@ -8,6 +8,7 @@ import { AuthGuard } from './guards/auth.guard.js';
 import { LoggingMiddleware } from './middlewares/logging.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CardsModule } from './modules/cards/cards.module.js';
+import { ProjectsModule } from './modules/projects/projects.module.js';
 import { UtilsModule } from './utils/utils.module.js';
 
 @Module({
@@ -26,6 +27,7 @@ import { UtilsModule } from './utils/utils.module.js';
         TimeTrackerDataSource,
         UtilsModule,
         AuthModule,
+        ProjectsModule,
         CardsModule,
     ],
     providers: [ConfigService, { provide: APP_GUARD, useClass: AuthGuard }],

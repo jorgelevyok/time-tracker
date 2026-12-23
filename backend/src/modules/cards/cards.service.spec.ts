@@ -63,36 +63,18 @@ function createService() {
         softRemove: vi.fn(async (entry: TimeEntry) => entry),
         createQueryBuilder: vi.fn(() => queryBuilder),
     };
-    const projectQueryBuilder = {
-        leftJoin: vi.fn().mockReturnThis(),
-        where: vi.fn().mockReturnThis(),
-        andWhere: vi.fn().mockReturnThis(),
-        orderBy: vi.fn().mockReturnThis(),
-        addOrderBy: vi.fn().mockReturnThis(),
-        getMany: vi.fn().mockResolvedValue([buildProject()]),
-        getOne: vi.fn().mockResolvedValue(null),
-    };
-    const projectRepository = {
-        find: vi.fn().mockResolvedValue([buildProject()]),
-        findOne: vi.fn(),
-        create: vi.fn((data: Partial<Project>) => data),
-        save: vi.fn(async (project: Partial<Project>) =>
-            buildProject({
-                ...project,
-                project_id_public: '2c9a1d70-4b55-4e18-9f01-77aa88bbccdd',
-            }),
-        ),
-        createQueryBuilder: vi.fn(() => projectQueryBuilder),
+    const projectsService = {
+        findVisible: vi.fn(),
     };
 
-    const service = new CardsService(entryRepository as never, projectRepository as never);
-    return { service, entryRepository, projectRepository, queryBuilder, projectQueryBuilder };
+    const service = new CardsService(entryRepository as never, projectsService as never);
+    return { service, entryRepository, projectsService, queryBuilder };
 }
 
 describe('CardsService', () => {
     it('creates a dashboard card for an existing project', async () => {
-        const { service, projectRepository, entryRepository } = createService();
-        projectRepository.findOne.mockResolvedValue(buildProject());
+        const { service, projectsService, entryRepository } = createService();
+        projectsService.findVisible.mockResolvedValue(buildProject());
 
         const card = await service.create(user, {
             project_id_public: '9a1e7c33-2b84-4f06-9d58-7e3a1c6b0d19',
@@ -115,8 +97,8 @@ describe('CardsService', () => {
     });
 
     it('rejects a card for an unknown project', async () => {
-        const { service, projectRepository } = createService();
-        projectRepository.findOne.mockResolvedValue(null);
+        const { service, projectsService } = createService();
+        projectsService.findVisible.mockRejectedValue(new ServiceError(RESPONSES.PROJECT_NOT_FOUND));
 
         await expect(
             service.create(user, {
@@ -127,12 +109,8 @@ describe('CardsService', () => {
     });
 
     it('rejects a card for another user project', async () => {
-        const { service, projectRepository } = createService();
-        projectRepository.findOne.mockResolvedValue(
-            buildProject({
-                user: { user_id: 99 } as Project['user'],
-            }),
-        );
+        const { service, projectsService } = createService();
+        projectsService.findVisible.mockRejectedValue(new ServiceError(RESPONSES.PROJECT_NOT_FOUND));
 
         await expect(
             service.create(user, {
@@ -140,51 +118,6 @@ describe('CardsService', () => {
                 entry_title: 'Login',
             }),
         ).rejects.toEqual(new ServiceError(RESPONSES.PROJECT_NOT_FOUND));
-    });
-
-    it('lists shared and owned projects', async () => {
-        const { service, projectQueryBuilder } = createService();
-
-        const projects = await service.listProjects(user);
-
-        expect(projectQueryBuilder.where).toHaveBeenCalledWith('(owner.user_id IS NULL OR owner.user_id = :userId)', {
-            userId: 7,
-        });
-        expect(projects).toEqual([
-            {
-                project_id_public: '9a1e7c33-2b84-4f06-9d58-7e3a1c6b0d19',
-                project_name: 'Backend',
-                project_description: 'API y lógica de negocio del registro de horas.',
-            },
-        ]);
-    });
-
-    it('creates a project for the authenticated user', async () => {
-        const { service, projectRepository, projectQueryBuilder } = createService();
-        projectQueryBuilder.getOne.mockResolvedValueOnce(null).mockResolvedValueOnce(buildProject());
-
-        const project = await service.createProject(user, {
-            project_name: '  Cliente Norte  ',
-            project_description: '  Sitio institucional.  ',
-        });
-
-        expect(projectRepository.create).toHaveBeenCalledWith(
-            expect.objectContaining({
-                project_name: 'Cliente Norte',
-                project_description: 'Sitio institucional.',
-                project_sort: 3,
-            }),
-        );
-        expect(project.project_name).toBe('Cliente Norte');
-    });
-
-    it('rejects a duplicate project name', async () => {
-        const { service, projectQueryBuilder } = createService();
-        projectQueryBuilder.getOne.mockResolvedValue(buildProject());
-
-        await expect(service.createProject(user, { project_name: 'Backend' })).rejects.toEqual(
-            new ServiceError(RESPONSES.DUPLICATE_PROJECT),
-        );
     });
 
     it('lists only the authenticated user cards', async () => {
