@@ -12,6 +12,7 @@ import { AuthGuard } from './guards/auth.guard.js';
 import { LoggingMiddleware } from './middlewares/logging.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CardsModule } from './modules/cards/cards.module.js';
+import { HealthModule } from './modules/health/health.module.js';
 import { ProjectsModule } from './modules/projects/projects.module.js';
 import { UtilsModule } from './utils/utils.module.js';
 
@@ -35,6 +36,7 @@ import { UtilsModule } from './utils/utils.module.js';
         AuthModule,
         ProjectsModule,
         CardsModule,
+        HealthModule,
     ],
     providers: [
         ConfigService,

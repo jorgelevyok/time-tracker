@@ -93,6 +93,7 @@ npm run start:prod
 | **Auth** | `/auth` | Registro, login y perfil del usuario autenticado. |
 | **Projects** | `/projects` | Lista y crea proyectos del usuario. También expone proyectos sin dueño. |
 | **Cards** | `/cards` | CRUD de registros de tiempo. Filtra por proyecto, estado y búsqueda de texto. |
+| **Health** | `/health` | Comprueba que el backend y PostgreSQL responden. Es público. |
 | **Utils** | — | `HashService` (bcrypt) y `TokensService` (JWT, 7 días). |
 | **Datasource** | — | Conexión TypeORM, entidades y migraciones. |
 
@@ -110,6 +111,12 @@ Todas las rutas usan el prefijo `/time_tracker`. Las rutas protegidas requieren 
 ```text
 Authorization: Bearer <token>
 ```
+
+### Health
+
+| Método | Ruta | Auth | Descripción |
+| --- | --- | --- | --- |
+| `GET` | `/health` | No | Informa si el backend y PostgreSQL están operativos |
 
 ### Auth
 
@@ -177,6 +184,121 @@ Estados válidos: `DONE`, `PENDING`, `NOT_DONE`.
 
 Las entidades usan identificadores públicos UUID. El borrado es lógico (`deleted_at`).
 
+## Health Check
+
+El Health Check es un endpoint público que indica si la API puede atender tráfico. Sirve para desarrollo, Docker, pipelines de CI/CD y monitores como Uptime Kuma.
+
+### Qué comprueba
+
+En cada consulta, `GET /health`:
+
+1. Confirma que el proceso del backend está en ejecución.
+2. Reutiliza la conexión TypeORM existente (`TIME_TRACKER`) y ejecuta `SELECT 1` contra PostgreSQL.
+3. Mide el tiempo de esa consulta y el tiempo total del Health Check, en milisegundos.
+4. Informa el uptime del proceso, la fecha y hora de la comprobación, el estado general y un diagnóstico.
+
+La consulta a PostgreSQL tiene un timeout de 3 segundos. Si la base no responde a tiempo, el endpoint no queda bloqueado.
+
+No crea una conexión nueva por request y no expone credenciales, variables de entorno ni stack traces.
+
+### Cómo consultarlo
+
+La ruta real incluye el prefijo global de la API:
+
+```bash
+curl -i http://localhost:3001/time_tracker/health
+```
+
+No hace falta enviar `Authorization`.
+
+### Cómo interpretar la respuesta
+
+Este endpoint no usa el envoltorio `{ success, status, error, data }` del resto de la API. El cuerpo es el diagnóstico directo.
+
+| Campo | Significado |
+| --- | --- |
+| `status` | `ok` si backend y base responden; `error` si PostgreSQL falla. |
+| `timestamp` | Fecha y hora ISO-8601 de la comprobación. |
+| `uptime_seconds` | Segundos que lleva ejecutándose el proceso. |
+| `duration_ms` | Duración total del Health Check. |
+| `backend.status` | `up` mientras el proceso responde. |
+| `database.status` | `up` si `SELECT 1` funcionó; `down` si hubo desconexión, error o timeout. |
+| `database.response_time_ms` | Tiempo de la consulta. `null` si la conexión no estaba inicializada. |
+| `diagnosis` | Resumen legible del resultado. |
+
+Códigos HTTP:
+
+- **200 OK**: el backend y PostgreSQL funcionan.
+- **503 Service Unavailable**: el backend responde, pero la base no está disponible, la consulta falló o superó el timeout.
+
+Ejemplo de respuesta exitosa (`200`):
+
+```json
+{
+  "status": "ok",
+  "timestamp": "2026-12-29T18:00:00.000Z",
+  "uptime_seconds": 125.42,
+  "duration_ms": 6,
+  "backend": { "status": "up" },
+  "database": { "status": "up", "response_time_ms": 3 },
+  "diagnosis": "El backend y PostgreSQL responden correctamente."
+}
+```
+
+Ejemplo de respuesta fallida (`503`):
+
+```json
+{
+  "status": "error",
+  "timestamp": "2026-12-29T18:00:00.000Z",
+  "uptime_seconds": 125.42,
+  "duration_ms": 3001,
+  "backend": { "status": "up" },
+  "database": { "status": "down", "response_time_ms": 3000 },
+  "diagnosis": "El backend responde, pero PostgreSQL no contestó a tiempo."
+}
+```
+
+### Cómo simular una caída de la base
+
+La API necesita PostgreSQL al arrancar: si la base no está disponible en el boot, el proceso no llega a escuchar. Para probar el `503`:
+
+1. Levantá el backend con PostgreSQL en ejecución.
+2. Detené PostgreSQL (servicio de Windows, `docker stop` del contenedor, o equivalente).
+3. Consultá de nuevo `GET /time_tracker/health`.
+4. Volvé a iniciar PostgreSQL y confirmá que el endpoint vuelve a `200`.
+
+Si PostgreSQL se detiene, las conexiones del pool fallan y el Health Check responde `503` con `database.status = "down"`.
+
+### Uso posterior con Docker, CI/CD y monitores
+
+Docker puede usar el endpoint como healthcheck del contenedor de la API:
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD curl -f http://localhost:3001/time_tracker/health || exit 1
+```
+
+`curl -f` trata cualquier código distinto de 2xx como fallo, así que un `503` marca el contenedor como unhealthy.
+
+En CI/CD, después del deploy:
+
+```bash
+curl -f http://localhost:3001/time_tracker/health
+```
+
+Si el comando falla, el pipeline puede abortar el release.
+
+En Uptime Kuma (u otro monitor HTTP):
+
+1. Creá un monitor de tipo HTTP(s).
+2. URL: `http://<host>:3001/time_tracker/health`.
+3. Método: `GET`.
+4. Códigos aceptados: `200`.
+5. Intervalo sugerido: 30–60 segundos.
+
+Mientras reciba `200`, el servicio se considera disponible. Un `503`, un timeout o un proceso caído disparan la alerta.
+
 ## Estructura
 
 ```text
@@ -192,6 +314,7 @@ src/
     auth/
     projects/
     cards/
+    health/
   guards/
   middlewares/
   interceptors/
