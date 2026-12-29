@@ -7,7 +7,7 @@ La documentación general del proyecto está en [`../README.md`](../README.md). 
 ## Tecnologías
 
 - Node.js y TypeScript
-- NestJS 12 (`@nestjs/common`, `@nestjs/core`, `@nestjs/config`, `@nestjs/jwt`, `@nestjs/typeorm`, `@nestjs/swagger`)
+- NestJS 12 (`@nestjs/common`, `@nestjs/core`, `@nestjs/config`, `@nestjs/jwt`, `@nestjs/typeorm`, `@nestjs/swagger`, `@nestjs/terminus`)
 - TypeORM y PostgreSQL (`pg`)
 - bcrypt para el hash de contraseñas
 - class-validator y class-transformer
@@ -93,7 +93,7 @@ npm run start:prod
 | **Auth** | `/auth` | Registro, login y perfil del usuario autenticado. |
 | **Projects** | `/projects` | Lista y crea proyectos del usuario. También expone proyectos sin dueño. |
 | **Cards** | `/cards` | CRUD de registros de tiempo. Filtra por proyecto, estado y búsqueda de texto. |
-| **Health** | `/health` | Comprueba que el backend y PostgreSQL responden. Es público. |
+| **Health** | `/health` | Comprueba con Terminus que la API y PostgreSQL responden. Es público. |
 | **Utils** | — | `HashService` (bcrypt) y `TokensService` (JWT, 7 días). |
 | **Datasource** | — | Conexión TypeORM, entidades y migraciones. |
 
@@ -188,18 +188,19 @@ Las entidades usan identificadores públicos UUID. El borrado es lógico (`delet
 
 El Health Check es un endpoint público que indica si la API puede atender tráfico. Sirve para desarrollo, Docker, pipelines de CI/CD y monitores como Uptime Kuma.
 
-### Qué comprueba
+### Qué es y cómo funciona Terminus
 
-En cada consulta, `GET /health`:
+`@nestjs/terminus` es el paquete oficial de NestJS para health checks. En este proyecto:
 
-1. Confirma que el proceso del backend está en ejecución.
-2. Reutiliza la conexión TypeORM existente (`TIME_TRACKER`) y ejecuta `SELECT 1` contra PostgreSQL.
-3. Mide el tiempo de esa consulta y el tiempo total del Health Check, en milisegundos.
-4. Informa el uptime del proceso, la fecha y hora de la comprobación, el estado general y un diagnóstico.
+- `HealthCheckService` ejecuta las verificaciones y arma la respuesta.
+- `@HealthCheck()` marca el endpoint y documenta los códigos 200 y 503 en Swagger.
+- `TypeOrmHealthIndicator.pingCheck()` reutiliza la conexión TypeORM `TIME_TRACKER` y ejecuta `SELECT 1` contra PostgreSQL.
 
-La consulta a PostgreSQL tiene un timeout de 3 segundos. Si la base no responde a tiempo, el endpoint no queda bloqueado.
+Todas las comprobaciones viven en un único endpoint: `GET /health`. No hay rutas extra como `/health/db`.
 
-No crea una conexión nueva por request y no expone credenciales, variables de entorno ni stack traces.
+El ping a PostgreSQL tiene un timeout de 3 segundos. Si la base no responde a tiempo, Terminus marca `database` como `down` y el endpoint no queda bloqueado.
+
+No crea una conexión nueva por request y no expone credenciales, variables de entorno ni stack traces. El filtro global de excepciones deja pasar el cuerpo nativo de Terminus y conserva el `503`.
 
 ### Cómo consultarlo
 
@@ -213,81 +214,74 @@ No hace falta enviar `Authorization`.
 
 ### Cómo interpretar la respuesta
 
-Este endpoint no usa el envoltorio `{ success, status, error, data }` del resto de la API. El cuerpo es el diagnóstico directo.
+Este endpoint usa el formato nativo de Terminus, no el envoltorio `{ success, status, error, data }` del resto de la API.
 
 | Campo | Significado |
 | --- | --- |
-| `status` | `ok` si backend y base responden; `error` si PostgreSQL falla. |
-| `timestamp` | Fecha y hora ISO-8601 de la comprobación. |
-| `uptime_seconds` | Segundos que lleva ejecutándose el proceso. |
-| `duration_ms` | Duración total del Health Check. |
-| `backend.status` | `up` mientras el proceso responde. |
-| `database.status` | `up` si `SELECT 1` funcionó; `down` si hubo desconexión, error o timeout. |
-| `database.response_time_ms` | Tiempo de la consulta. `null` si la conexión no estaba inicializada. |
-| `diagnosis` | Resumen legible del resultado. |
+| `status` | `ok` si todas las verificaciones pasan; `error` si alguna falla. |
+| `info` | Indicadores que están `up`. |
+| `error` | Indicadores que están `down`. Vacío cuando todo funciona. |
+| `details` | Resultado de cada indicador, esté `up` o `down`. |
 
 Códigos HTTP:
 
-- **200 OK**: el backend y PostgreSQL funcionan.
-- **503 Service Unavailable**: el backend responde, pero la base no está disponible, la consulta falló o superó el timeout.
+- **200 OK**: la API y PostgreSQL funcionan.
+- **503 Service Unavailable**: la base no responde, la consulta falló o superó el timeout.
 
 Ejemplo de respuesta exitosa (`200`):
 
 ```json
 {
   "status": "ok",
-  "timestamp": "2026-12-29T18:00:00.000Z",
-  "uptime_seconds": 125.42,
-  "duration_ms": 6,
-  "backend": { "status": "up" },
-  "database": { "status": "up", "response_time_ms": 3 },
-  "diagnosis": "El backend y PostgreSQL responden correctamente."
+  "info": {
+    "database": {
+      "status": "up"
+    }
+  },
+  "error": {},
+  "details": {
+    "database": {
+      "status": "up"
+    }
+  }
 }
 ```
+
+Terminus también puede incluir `responseTime` en milisegundos dentro de cada indicador.
 
 Ejemplo de respuesta fallida (`503`):
 
 ```json
 {
   "status": "error",
-  "timestamp": "2026-12-29T18:00:00.000Z",
-  "uptime_seconds": 125.42,
-  "duration_ms": 3001,
-  "backend": { "status": "up" },
-  "database": { "status": "down", "response_time_ms": 3000 },
-  "diagnosis": "El backend responde, pero PostgreSQL no contestó a tiempo."
+  "info": {},
+  "error": {
+    "database": {
+      "status": "down",
+      "message": "timeout of 3000ms exceeded"
+    }
+  },
+  "details": {
+    "database": {
+      "status": "down",
+      "message": "timeout of 3000ms exceeded"
+    }
+  }
 }
 ```
 
 ### Cómo simular una caída de la base
 
-La API necesita PostgreSQL al arrancar: si la base no está disponible en el boot, el proceso no llega a escuchar. Para probar el `503`:
+La API necesita PostgreSQL al arrancar: si la base no está disponible en el boot, el proceso no llega a escuchar. Para probar el `503` en local:
 
 1. Levantá el backend con PostgreSQL en ejecución.
 2. Detené PostgreSQL (servicio de Windows, `docker stop` del contenedor, o equivalente).
 3. Consultá de nuevo `GET /time_tracker/health`.
 4. Volvé a iniciar PostgreSQL y confirmá que el endpoint vuelve a `200`.
 
-Si PostgreSQL se detiene, las conexiones del pool fallan y el Health Check responde `503` con `database.status = "down"`.
+Si PostgreSQL se detiene, el ping falla y Terminus responde `503` con `details.database.status = "down"`.
 
-### Uso posterior con Docker, CI/CD y monitores
-
-Docker puede usar el endpoint como healthcheck del contenedor de la API:
-
-```dockerfile
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-  CMD curl -f http://localhost:3001/time_tracker/health || exit 1
-```
-
-`curl -f` trata cualquier código distinto de 2xx como fallo, así que un `503` marca el contenedor como unhealthy.
-
-En CI/CD, después del deploy:
-
-```bash
-curl -f http://localhost:3001/time_tracker/health
-```
-
-Si el comando falla, el pipeline puede abortar el release.
+### Uso con Uptime Kuma y otros monitores
 
 En Uptime Kuma (u otro monitor HTTP):
 
@@ -298,6 +292,8 @@ En Uptime Kuma (u otro monitor HTTP):
 5. Intervalo sugerido: 30–60 segundos.
 
 Mientras reciba `200`, el servicio se considera disponible. Un `503`, un timeout o un proceso caído disparan la alerta.
+
+También se puede usar en Docker o CI/CD con `curl -f http://localhost:3001/time_tracker/health`: cualquier código distinto de 2xx cuenta como fallo.
 
 ## Estructura
 

@@ -30,6 +30,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
             // Errores HTTP de Nest (validación, 404, etc.).
             const errorResponse = exception.getResponse() as any;
             status = exception.getStatus();
+
+            // Terminus responde 503 con { status, info, error, details }.
+            // El filtro no debe reescribir ese cuerpo ni cambiar el código HTTP.
+            if (isTerminusHealthCheckResponse(errorResponse)) {
+                response.status(status).json(errorResponse);
+                return;
+            }
+
             const nestedMessage = errorResponse?.message;
             if (
                 typeof errorResponse === 'object' &&
@@ -64,4 +72,20 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
         response.status(status).json(responseData);
     }
+}
+
+/** Detecta el formato nativo de un Health Check de Terminus. */
+function isTerminusHealthCheckResponse(value: unknown): value is Record<string, unknown> {
+    if (typeof value !== 'object' || value === null) {
+        return false;
+    }
+
+    const body = value as Record<string, unknown>;
+    return (
+        (body.status === 'ok' ||
+            body.status === 'error' ||
+            body.status === 'degraded' ||
+            body.status === 'shutting_down') &&
+        'details' in body
+    );
 }

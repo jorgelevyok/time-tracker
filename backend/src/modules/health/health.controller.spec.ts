@@ -1,48 +1,42 @@
 /**
  * Tests HTTP de HealthController.
- * Verifican códigos 200/503 y el acceso sin autenticación.
+ * Verifican 200/503, el formato nativo de Terminus y el acceso sin autenticación.
  */
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { APP_GUARD, Reflector } from '@nestjs/core';
+import { getDataSourceToken } from '@nestjs/typeorm';
 import { Test } from '@nestjs/testing';
+import { TerminusModule } from '@nestjs/terminus';
 import { ClsModule } from 'nestjs-cls';
 import request from 'supertest';
+import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ResponseFormatInterceptor } from '../../interceptors/response.formatter.interceptor.js';
+import { HttpExceptionFilter } from '../../filters/http.exception.filter.js';
 import { AuthGuard } from '../../guards/auth.guard.js';
+import { ResponseFormatInterceptor } from '../../interceptors/response.formatter.interceptor.js';
 import { TokensService } from '../../utils/tokens.service.js';
 import { HealthController } from './health.controller.js';
-import { HealthCheckResult, HealthService } from './health.service.js';
+import { HealthService } from './health.service.js';
 
-const healthyResult: HealthCheckResult = {
-    status: 'ok',
-    timestamp: '2026-12-29T18:00:00.000Z',
-    uptime_seconds: 12.5,
-    duration_ms: 4,
-    backend: { status: 'up' },
-    database: { status: 'up', response_time_ms: 3 },
-    diagnosis: 'El backend y PostgreSQL responden correctamente.',
-};
-
-const unhealthyResult: HealthCheckResult = {
-    status: 'error',
-    timestamp: '2026-12-29T18:00:00.000Z',
-    uptime_seconds: 12.5,
-    duration_ms: 3001,
-    backend: { status: 'up' },
-    database: { status: 'down', response_time_ms: 3000 },
-    diagnosis: 'El backend responde, pero PostgreSQL no contestó a tiempo.',
-};
+interface TerminusBody {
+    status: string;
+    info: Record<string, { status: string }>;
+    error: Record<string, { status: string }>;
+    details: Record<string, { status: string }>;
+}
 
 describe('HealthController', () => {
     let app: INestApplication;
-    const healthService = {
-        check: vi.fn(),
+    const dataSource = {
+        options: { type: 'postgres' },
+        query: vi.fn(),
     };
 
     beforeAll(async () => {
         const moduleRef = await Test.createTestingModule({
             imports: [
+                TerminusModule,
                 ClsModule.forRoot({
                     global: true,
                     middleware: {
@@ -52,43 +46,58 @@ describe('HealthController', () => {
             ],
             controllers: [HealthController],
             providers: [
-                { provide: HealthService, useValue: healthService },
+                HealthService,
+                { provide: getDataSourceToken('TIME_TRACKER'), useValue: dataSource as unknown as DataSource },
                 { provide: APP_GUARD, useClass: AuthGuard },
                 { provide: TokensService, useValue: { decode: vi.fn() } },
             ],
         }).compile();
 
         app = moduleRef.createNestApplication();
+        app.useGlobalFilters(
+            new HttpExceptionFilter({
+                get: (key: string) => (key === 'isProduction' ? true : false),
+            } as unknown as ConfigService),
+        );
         app.useGlobalInterceptors(new ResponseFormatInterceptor(app.get(Reflector)));
         await app.init();
     });
 
     beforeEach(() => {
-        healthService.check.mockReset();
+        dataSource.query.mockReset();
     });
 
     afterAll(async () => {
         await app.close();
     });
 
-    it('returns 200 without authentication when the system is healthy', async () => {
-        healthService.check.mockResolvedValue(healthyResult);
+    it('returns 200 without authentication when PostgreSQL is available', async () => {
+        dataSource.query.mockResolvedValue([{ '?column?': 1 }]);
 
         const response = await request(app.getHttpServer()).get('/health');
+        const body = response.body as TerminusBody;
 
         expect(response.status).toBe(200);
-        expect(response.body).toEqual(healthyResult);
-        expect(response.body).not.toHaveProperty('success');
+        expect(dataSource.query).toHaveBeenCalledWith('SELECT 1');
+        expect(body.status).toBe('ok');
+        expect(body.info.database.status).toBe('up');
+        expect(body.error).toEqual({});
+        expect(body.details.database.status).toBe('up');
+        expect(body).not.toHaveProperty('success');
     });
 
-    it('returns 503 without authentication when the database is unavailable', async () => {
-        healthService.check.mockResolvedValue(unhealthyResult);
+    it('returns 503 without authentication when PostgreSQL is unavailable', async () => {
+        dataSource.query.mockRejectedValue(new Error('connection refused'));
 
         const response = await request(app.getHttpServer()).get('/health');
+        const body = response.body as TerminusBody;
 
         expect(response.status).toBe(503);
-        expect(response.body.status).toBe('error');
-        expect(response.body.database.status).toBe('down');
-        expect(response.body.diagnosis).toBe(unhealthyResult.diagnosis);
+        expect(body.status).toBe('error');
+        expect(body.info).toEqual({});
+        expect(body.error.database.status).toBe('down');
+        expect(body.details.database.status).toBe('down');
+        expect(body).not.toHaveProperty('success');
+        expect(JSON.stringify(body)).not.toMatch(/password|TIME_TRACKER_DATABASE|stack/i);
     });
 });
