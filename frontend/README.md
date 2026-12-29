@@ -67,11 +67,43 @@ npm run preview
 | `npm run preview` | Sirve el build localmente |
 | `npm run lint` | Ejecuta ESLint |
 
+## Health Check
+
+El frontend expone un endpoint público para comprobar que **su propio servidor** está levantado. No consulta el backend ni PostgreSQL, y no pide autenticación.
+
+Este proyecto usa React con Vite, no Next.js. El endpoint lo sirve un plugin de Vite en `npm run dev` y en `npm run preview`. React Router no interviene: la autenticación de la app es solo de pantallas, no de este HTTP.
+
+```bash
+curl -i http://localhost:5173/health
+```
+
+Si usás el preview del build:
+
+```bash
+npm run build
+npm run preview
+curl -i http://localhost:4173/health
+```
+
+Respuesta esperada (`200 OK`):
+
+```json
+{
+  "status": "ok",
+  "service": "frontend"
+}
+```
+
+La respuesta incluye `Cache-Control: no-store` para que monitores y proxies no guarden el resultado.
+
+En Uptime Kuma, creá un monitor HTTP(s) a `http://<host>:5173/health` (o el puerto de preview/producción) y aceptá solo `200`. En Docker, un healthcheck puede usar `curl -f http://localhost:5173/health`.
+
 ## Rutas
 
 | Ruta | Acceso | Pantalla |
 | --- | --- | --- |
 | `/` | Pública | Redirige a `/login` |
+| `/health` | Pública | Health Check del servidor del frontend |
 | `/login` | Invitado | Inicio de sesión |
 | `/register` | Invitado | Creación de cuenta |
 | `/dashboard` | Autenticado | Panel principal |
@@ -121,6 +153,8 @@ Pantalla principal después del login:
 ## Estructura
 
 ```text
+health.plugin.js
+vite.config.js
 src/
   main.jsx
   App.jsx
